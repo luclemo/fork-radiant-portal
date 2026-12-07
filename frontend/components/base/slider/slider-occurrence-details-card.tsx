@@ -2,10 +2,12 @@
 import { useId, useState } from 'react';
 import { FlipVertical2, Triangle, Users } from 'lucide-react';
 
+import TransmissionModeBadge from '@/components/base/badges/transmission-mode-badge';
 import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-female-not-affected-icon';
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
 import ShapeTriangleUpIcon from '@/components/base/icons/shape-triangle-up-icon';
 import IGVDialog from '@/components/base/igv/igv-dialog';
+import { GqIndicator } from '@/components/base/pedigree/pedigree-stand-ins';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -38,7 +40,30 @@ type SliderOccurrenceDetailsCardProps = {
   aq?: number;
   has_igv_files?: boolean;
   somatic?: boolean;
+  // STAND-IN: prototype switch for the germline card with a pedigree; without `pedigree` it shows the solo layout
+  layout?: 'default' | 'pedigree';
+  pedigree?: React.ReactNode;
 };
+
+const PARENTAL_ORIGINS = [
+  'denovo',
+  'mother',
+  'father',
+  'both',
+  'ambiguous',
+  'possible_denovo',
+  'possible_mother',
+  'possible_father',
+  'unknown',
+];
+
+function getParentalOriginLabel(value: string, t: (key: string) => string) {
+  const key = value.toLowerCase();
+  if (PARENTAL_ORIGINS.includes(key)) {
+    return t(`preview_sheet.occurrence_details.sections.inheritance.parental_origin_values.${key}`);
+  }
+  return titleCase(replaceUnderscore(value));
+}
 
 function getFilterValue(filter: string | undefined, t: (key: string) => string): React.ReactNode {
   if (!filter) return <EmptyField />;
@@ -85,6 +110,8 @@ const SliderOccurrenceDetailsCard = ({
   aq,
   has_igv_files = false,
   somatic = false,
+  layout = 'default',
+  pedigree,
 }: SliderOccurrenceDetailsCardProps) => {
   const { t } = useI18n();
   const igvDisabledReasonId = useId();
@@ -239,6 +266,70 @@ const SliderOccurrenceDetailsCard = ({
       </DescriptionSection>
     </div>
   );
+
+  if (!somatic && layout === 'pedigree') {
+    const inheritancePrefix = 'preview_sheet.occurrence_details.sections.inheritance';
+    const metricsPrefix = 'preview_sheet.occurrence_details.sections.metrics';
+    const pedigreeInheritance = (
+      <DescriptionSection title={t(`${inheritancePrefix}.title`)}>
+        {!pedigree && (
+          <DescriptionRow label={t(`${inheritancePrefix}.zygosity`)}>
+            {zygosity ? <Badge variant="outline">{zygosity}</Badge> : <EmptyField />}
+          </DescriptionRow>
+        )}
+        <DescriptionRow label={t(`${inheritancePrefix}.mode`)}>
+          {transmission ? <TransmissionModeBadge value={transmission} variant="outline" /> : <EmptyField />}
+        </DescriptionRow>
+        <DescriptionRow label={t(`${inheritancePrefix}.origin`)}>
+          {parental_origin ? (
+            <Badge variant="outline">{getParentalOriginLabel(parental_origin, t)}</Badge>
+          ) : (
+            <EmptyField />
+          )}
+        </DescriptionRow>
+      </DescriptionSection>
+    );
+    const pedigreeMetrics = (
+      <DescriptionSection title={t(`${metricsPrefix}.title`)}>
+        <DescriptionRow label={t(`${metricsPrefix}.filter`)}>{filterValue}</DescriptionRow>
+        {!pedigree && (
+          <DescriptionRow label={t(`${metricsPrefix}.gq`)}>
+            {genotype_quality !== undefined ? <GqIndicator gq={genotype_quality} /> : <EmptyField />}
+          </DescriptionRow>
+        )}
+        <DescriptionRow label={t(`${metricsPrefix}.quality_depth`)}>
+          {quality_depth ? <span className="font-mono">{thousandNumberFormat(quality_depth)}</span> : <EmptyField />}
+        </DescriptionRow>
+        <DescriptionRow label={t(`${metricsPrefix}.allele_depth_alt`)}>
+          {ad_alt ? <span className="font-mono">{thousandNumberFormat(ad_alt)}</span> : <EmptyField />}
+        </DescriptionRow>
+        <DescriptionRow label={t(`${metricsPrefix}.total_depth_alt_ref`)}>
+          {ad_total ? <span className="font-mono">{thousandNumberFormat(ad_total)}</span> : <EmptyField />}
+        </DescriptionRow>
+      </DescriptionSection>
+    );
+
+    return (
+      <SliderCard icon={Users} title={t('preview_sheet.occurrence_details.title')} actions={actions}>
+        <div className="@container rounded-md w-full border">
+          {pedigree ? (
+            <div className="grid items-center gap-x-6 gap-y-10 px-3 py-4 @xl:grid-cols-[1fr_minmax(13rem,15.75rem)]">
+              <div className="flex justify-center">{pedigree}</div>
+              <div className="flex flex-col gap-3">
+                {pedigreeInheritance}
+                {pedigreeMetrics}
+              </div>
+            </div>
+          ) : (
+            <div className="grid items-start gap-6 p-3 @xl:grid-cols-2 @xl:gap-20">
+              {pedigreeInheritance}
+              {pedigreeMetrics}
+            </div>
+          )}
+        </div>
+      </SliderCard>
+    );
+  }
 
   return (
     <SliderCard icon={Users} title={t('preview_sheet.occurrence_details.title')} actions={actions}>

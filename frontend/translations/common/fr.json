@@ -2597,14 +2597,35 @@
           "compound_het": "Hétérozygote Composite",
           "potential_compound_het": "Hétérozygote Composite Potentiel",
           "inheritance": "Héritabilité",
-          "parental_origin": "Origine parentale"
+          "parental_origin": "Origine parentale",
+          "mode": "Transmission",
+          "origin": "Origine",
+          "parental_origin_values": {
+            "denovo": "De novo",
+            "mother": "Maternel",
+            "father": "Paternel",
+            "both": "Biparental",
+            "ambiguous": "Non déterminé",
+            "possible_denovo": "De novo présumé",
+            "possible_mother": "Maternel présumé",
+            "possible_father": "Paternel présumé",
+            "unknown": "Inconnu"
+          }
         },
         "family": {
           "title": "Famille",
           "mother_genotype": "Génotype de la mère",
           "father_genotype": "Génotype du père",
           "affected_tooltip": "Affecté",
-          "not_affected_tooltip": "Non affecté"
+          "not_affected_tooltip": "Non affecté",
+          "gq_tooltip": "Qualité de génotype",
+          "gq_level": {
+            "high": "Élevée",
+            "moderate": "Modérée",
+            "low": "Faible"
+          },
+          "not_sequenced": "Non séquencé",
+          "not_sequenced_female": "Non séquencée"
         },
         "metrics": {
           "title": "Métriques",
@@ -2614,6 +2635,7 @@
           "sq": "Qualité somatique",
           "aq": "Bruit systématique (AQ)",
           "genotype_quality": "Qualité de génotype",
+          "gq": "QG",
           "filter": "Filtre",
           "pass": "Pass",
           "fail": "Fail"

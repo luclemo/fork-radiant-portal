@@ -2596,14 +2596,35 @@
           "compound_het": "Compound Het.",
           "potential_compound_het": "Potential Compound Het.",
           "inheritance": "Inheritance",
-          "parental_origin": "Parental Origin"
+          "parental_origin": "Parental Origin",
+          "mode": "Mode",
+          "origin": "Origin",
+          "parental_origin_values": {
+            "denovo": "De novo",
+            "mother": "Maternal",
+            "father": "Paternal",
+            "both": "Biparental",
+            "ambiguous": "Ambiguous",
+            "possible_denovo": "Suspected de novo",
+            "possible_mother": "Suspected maternal",
+            "possible_father": "Suspected paternal",
+            "unknown": "Unknown"
+          }
         },
         "family": {
           "title": "Family",
           "mother_genotype": "Mother's Genotype",
           "father_genotype": "Father's Genotype",
           "affected_tooltip": "Affected",
-          "not_affected_tooltip": "Not affected"
+          "not_affected_tooltip": "Not affected",
+          "gq_tooltip": "Genotype Quality",
+          "gq_level": {
+            "high": "High",
+            "moderate": "Moderate",
+            "low": "Low"
+          },
+          "not_sequenced": "Not sequenced",
+          "not_sequenced_female": "Not sequenced"
         },
         "metrics": {
           "title": "Metrics",
@@ -2613,6 +2634,7 @@
           "sq": "Somatic Quality",
           "aq": "Systematic Noise (AQ)",
           "genotype_quality": "Genotype Quality",
+          "gq": "GQ",
           "filter": "Filter",
           "pass": "Pass",
           "fail": "Fail"
