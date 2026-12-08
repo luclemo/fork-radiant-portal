@@ -29,7 +29,7 @@ Before writing any frontend test, walk the decision tree below **in order** and 
 
 ### 2. Vitest node
 
-Plain `describe/it` with `expect`, no DOM. Runs with `npm test` (in `frontend/` and in `frontend/components`).
+Plain `describe/it` with `expect`, no DOM. Runs with `npm run test:unit`, without Docker.
 
 **External links** (OMIM, dbSNP, gnomAD, ClinVar, ClinGen, Ensembl, Franklin, Mondo/HPO…) are built only by the functions of `components/lib/external-links.ts` and tested in `components/lib/external-links.test.ts`. Never write an external URL template in JSX: add or reuse a function there, call it from the component, and add its case to the test with the expected URL spelled out in full. A link whose URL comes from the API as is (e.g. `cmc_mutation_url`) is backend data: it is not tested here.
 
@@ -57,7 +57,8 @@ export const Variants: Story = {
 export const French: Story = { ...Default, globals: { locale: 'fr' }, play: /* French labels */ };
 ```
 
-- Every story with the `vitest` tag gets a screenshot after its `play` (`.storybook/vitest.setup.ts`), framed on the component.
+- The preview wraps every story in `ConfigProvider` with `TEST_PORTAL_CONFIG`. A story declares a config only for the values it needs, spread over it (`{ ...TEST_PORTAL_CONFIG, … }`, as in `query-builder.stories.tsx`).
+- Every story with the `vitest` tag gets a screenshot after its `play` (`.storybook/vitest.setup.ts`), framed on the component, in the light theme and again in the dark theme (`dark` class on `<html>`, reference `…-dark`). Every capture has its dark twin, including each viewport.
 - Every story with the `vitest` tag must pass axe: the test run sets `a11y.test: 'error'` with the `color-contrast` rule off (theme palette, not fixable per component); names, roles and keyboard rules still apply. Fix a violation in the component (see `frontend/docs/accessibility.md`), never by weakening the test. `parameters: { a11y: { test: 'todo' } }` on a story is a last resort, with a one-line `TODO:` giving the reason.
 - Every story whose assertions read translated text gets a `…French` twin (spread the English story, add `globals: { locale: 'fr' }`) asserting the French text, as in `analysis-type-code-badge.stories.tsx`. Text set by a `useEffect` after the locale switch needs `findBy…` or `waitFor`. Browser tests that only check a request stay in one language.
 - When a translation changes on purpose, update the tests that assert the old text in the same PR (`grep` the old text in `components/stories` and `apps`), and re-run the screenshot update if it is visible in a capture.
@@ -91,7 +92,6 @@ it("requests the autocomplete with the typed prefix", async () => {
   const screen = await renderWithProviders(
     <TableFilters loading={false} setSearchCriteria={() => {}} />,
     {
-      config,
       routeId: PROTECTED_LAYOUT_ROUTE_ID, // when the component calls useRouteLoaderData
       loaderData: { sub: "test-user" },
     },
@@ -109,26 +109,25 @@ it("requests the autocomplete with the typed prefix", async () => {
 ```
 
 - MSW paths start with `*/api/:tenant/…`: the test page is not served from `/`, so the relative paths of `stories/api/*` do not match.
-- `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider`, `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
+- `renderWithProviders` (`components/tests/render-with-providers.tsx`) brings i18n, the `radiant` tenant, `ConfigProvider` with `TEST_PORTAL_CONFIG` (`components/tests/portal-config.ts`), `TooltipProvider` and a data router. Extend it there instead of re-wrapping providers in a test.
 - `components/tests/setup-browser.ts` starts MSW once and resets handlers and storage after each test.
 
-## Commands (from `frontend/components`)
+## Commands (from `frontend/`)
 
-| Command                                | Runs                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| `npm test`                             | Vitest node (`unit` project)                                             |
-| `npm run test:storybook:docker`        | Stories **and** browser tests, Chromium from the Playwright Docker image |
-| `npm run test:storybook:docker:update` | Same, and (re)writes the reference screenshots                           |
-| `npm run test:browser:docker`          | Browser tests only; add `-- <file name part>` to target one file         |
+| Command               | Runs                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `npm test`            | The `unit`, `storybook` and `browser` projects, Chromium from the Playwright Docker image     |
+| `npm run test:unit`   | The `unit` project only, in Node, without Docker                                             |
+| `npm run test:update` | Same as `npm test`, and (re)writes the reference screenshots                                 |
 
-Reference screenshots are generated **only** with the Docker scripts; the local `test:storybook:update` renders differently and would fail in CI.
+`npm test` takes Vitest arguments: `npm test -- --project browser`, `npm test -- <file name part>`. The JUnit report and the failure captures go to `test-results/vitest/` at the portal root. Reference screenshots, light and dark, come only from the Docker image, so that a capture never depends on the host OS.
 
 ## Known pitfalls
 
 - A new folder of test helpers must be in the `include` of `components/tsconfig.json`, otherwise the `@/…` aliases do not resolve and Vite fails with "Failed to fetch dynamically imported module".
 - The story locale resets to `en` through `initialGlobals`; anything set in a `useEffect` (locale, data) needs `findBy…`, not `getBy…`.
 - Do not assert an attribute that CSS overrides (e.g. an icon `width` under `[&_svg]:size-3`): the test passes while the screen does not change.
-- Vitest mutates the browser config it receives: each project gets its own `browser()` object in `vitest.config.ts`.
+- Vitest mutates the browser config it receives: each project gets its own `browser()` object in `frontend/vitest.config.ts`.
 
 ## Before calling the test done
 

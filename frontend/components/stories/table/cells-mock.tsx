@@ -9,10 +9,10 @@ import CNVIGVCell from '@/apps/case/src/entity/variants/germline-occurrence/tabl
 import CNVNameCell from '@/apps/case/src/entity/variants/germline-occurrence/table/cells/cnv-name-cell';
 import ComphetGenesCell from '@/apps/case/src/entity/variants/germline-occurrence/table/cells/comphet-genes-cell';
 import OverlapTypeGeneCell from '@/apps/case/src/entity/variants/germline-occurrence/table/cells/overlap-type-gene-cell';
-import OverlappingGeneLinkCell from '@/apps/case/src/entity/variants/germline-occurrence/table/cells/overlapping-gene-link-cell';
 import InterpretationCell from '@/apps/case/src/entity/variants/interpretation/interpretation-cell';
 import HgvsgCell from '@/apps/case/src/entity/variants/table/cells/hgvsg-cell';
 import OccurrenceActionsMenu from '@/apps/case/src/entity/variants/table/cells/occurrence-actions-cell';
+import OverlappingGeneLinkCell from '@/apps/case/src/entity/variants/table/cells/overlapping-gene-link-cell';
 import CaseActionsMenuCell from '@/apps/case/src/exploration/table/cells/case-actions-menu-cell';
 import UninterpretedCasePreviewCell from '@/apps/variant/src/entity/cases/table/cells/uninterpreted-case-preview-cell';
 import AssignmentPicker from '@/components/base/assignation/assignment-picker';
@@ -54,7 +54,7 @@ import TextCell from '@/components/base/data-table/cells/text-cell';
 import TextListCell from '@/components/base/data-table/cells/text-list-cell';
 import TextTooltipCell from '@/components/base/data-table/cells/text-tooltip-cell';
 import ZygosityCell from '@/components/base/data-table/cells/zygosity-cell';
-import { createAppColumnHelper } from '@/components/base/data-table/data-table';
+import { createAppColumnHelper, type TableColumnDef } from '@/components/base/data-table/data-table';
 import { createColumnSettings } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import AnchorLink from '@/components/base/navigation/anchor-link';
@@ -326,7 +326,7 @@ export const firstSetCellColumns = [
     cell: info => <BooleanCell value={info.getValue() ?? false} />,
     header: 'BooleanCell',
   }),
-];
+] as TableColumnDef<BaseCellMockData, any>[];
 
 export const firstSetCellData = [
   {
@@ -1111,7 +1111,7 @@ export const applicationFirstSetCellColumns = [
   baseCellColumnHelper.accessor(row => row, {
     id: 'overlap_type_link_cell',
     cell: info => (
-      <OverlappingGeneLinkCell occurrence={info.getValue() as any}>
+      <OverlappingGeneLinkCell occurrence={info.getValue() as any} fetchGenesOverlap={() => Promise.resolve([])}>
         <>{info.getValue().symbol}</>
       </OverlappingGeneLinkCell>
     ),
@@ -1174,7 +1174,7 @@ export const applicationFirstSetCellColumns = [
       </TooltipHeader>
     ),
   }),
-];
+] as TableColumnDef<BaseCellMockData, any>[];
 
 export const applicationCellData = [
   {

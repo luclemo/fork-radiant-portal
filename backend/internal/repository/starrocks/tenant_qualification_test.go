@@ -67,6 +67,8 @@ func Test_SNVOccurrences_Comphet_Join_TenantIsolation(t *testing.T) {
 	})
 }
 
+// The repository tests load their fixtures into a single database and bind no tenant, so they
+// all rely on unqualified table names.
 func Test_SNVOccurrences_NoTenant_KeepsBareNames(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple"}, func(t *testing.T, env *testutils.Env) {
 		db := env.Starrocks.Session(&gorm.Session{DryRun: true}).WithContext(env.Ctx)
@@ -161,6 +163,7 @@ func Test_CNVGenesOverlapSQL_Reads_Only_The_Bound_Tenant_Gene_Panel_MV(t *testin
 
 	assert.Contains(t, sql, "tenant1_tenant.gene_panel_mv")
 	assert.Equal(t, 1, strings.Count(sql, "gene_panel_mv"), "the MV must be read once, through the tenant database")
+	assert.Contains(t, sql, "JOIN tenant1_tenant.panel panel", "the panel names must come from the tenant's own panels")
 }
 
 func Test_CNVGenesOverlapSQL_BoundTenant_Reads_The_Shared_Reference_Transcript(t *testing.T) {
@@ -242,7 +245,7 @@ func Test_Germline_SNV_GetOccurrences_Interpretation_Counts_Read_Only_The_Bound_
 			return err
 		})
 
-		assert.Contains(t, sql, "FROM tenant1_tenant.interpretation_germline GROUP BY")
+		assert.Contains(t, sql, "FROM tenant1_tenant.interpretation_germline WHERE locus_id IN (")
 		assert.NotContains(t, sql, "radiant_jdbc.public.interpretation_germline")
 		assert.NotContains(t, sql, "tenant2_tenant")
 	})
@@ -259,7 +262,7 @@ func Test_Somatic_SNV_GetOccurrences_Interpretation_Counts_Read_Only_The_Bound_T
 			return err
 		})
 
-		assert.Contains(t, sql, "FROM tenant1_tenant.interpretation_somatic GROUP BY")
+		assert.Contains(t, sql, "FROM tenant1_tenant.interpretation_somatic WHERE locus_id IN (")
 		assert.NotContains(t, sql, "radiant_jdbc.public.interpretation_somatic")
 		assert.NotContains(t, sql, "tenant2_tenant")
 	})

@@ -1,50 +1,9 @@
 import { BrowserRouter } from 'react-router';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { SavedFilterType } from '@/api/api';
 import InformationField from '@/components/base/information/information-field';
-import { ApplicationId, ConfigProvider, type PortalConfig } from '@/components/cores/applications-config';
 
 import { StorySection, StoryShowcase } from '../story-section';
-
-const config: PortalConfig = {
-  variant_entity: {
-    app_id: ApplicationId.variant_entity,
-  },
-  germline_snv_occurrence: {
-    app_id: ApplicationId.germline_snv_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.GERMLINE_SNV_OCCURRENCE,
-  },
-  germline_cnv_occurrence: {
-    app_id: ApplicationId.germline_cnv_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-  },
-  somatic_snv_to_occurrence: {
-    app_id: ApplicationId.somatic_snv_to_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-  },
-  somatic_snv_tn_occurrence: {
-    app_id: ApplicationId.somatic_snv_tn_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_SNV_OCCURRENCE,
-  },
-  somatic_cnv_to_occurrence: {
-    app_id: ApplicationId.somatic_cnv_to_occurrence,
-    aggregations: [] as any,
-    saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
-  },
-  admin: {
-    admin_code: 'admin',
-    app_id: ApplicationId.admin,
-  },
-  portal: {
-    name: '',
-    navigation: {},
-  },
-};
 
 const meta = {
   title: 'Features/Informations/Information Field',
@@ -53,9 +12,7 @@ const meta = {
   decorators: [
     Story => (
       <BrowserRouter>
-        <ConfigProvider config={config}>
-          <Story />
-        </ConfigProvider>
+        <Story />
       </BrowserRouter>
     ),
   ],
@@ -93,6 +50,31 @@ export const AllVariants: Story = {
 
       <StorySection title="Empty">
         <InformationField label="Label">{undefined}</InformationField>
+      </StorySection>
+
+      <StorySection title="Value aligned right">
+        <div className="flex w-80 flex-col gap-2">
+          <InformationField label="A label long enough to need the space" valueAlign="right">
+            247.5M
+          </InformationField>
+          <InformationField label="Short label" valueAlign="right">
+            0.4%
+          </InformationField>
+        </div>
+      </StorySection>
+
+      <StorySection title="With divider" description="A line under each field, except the last one.">
+        <div className="flex w-80 flex-col gap-2">
+          <InformationField label="First label" valueAlign="right" divider>
+            162x
+          </InformationField>
+          <InformationField label="Second label" valueAlign="right" divider>
+            0.99
+          </InformationField>
+          <InformationField label="Last label" valueAlign="right" divider>
+            98.9%
+          </InformationField>
+        </div>
       </StorySection>
     </StoryShowcase>
   ),

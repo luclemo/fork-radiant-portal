@@ -60,6 +60,7 @@
       "expand_row": "Déplier la ligne",
       "group_by": "Regrouper par",
       "grouped_by": "Regroupé par {{value}}",
+      "loading": "Chargement en cours",
       "pin_column": "Épingler la colonne",
       "pin_row": "Épingler la ligne",
       "select_page_rows": "Sélectionner toutes les lignes de la page",
@@ -71,6 +72,9 @@
     },
     "distribution_filter": {
       "label": "Filtrer par catégorie"
+    },
+    "display_table": {
+      "scroll_region": "Tableau défilant"
     },
     "date_picker": {
       "open_calendar": "Ouvrir le calendrier"
@@ -125,6 +129,9 @@
     "omim_link": {
       "open": "Ouvrir {{symbol}} dans OMIM (nouvel onglet)"
     },
+    "pagination": {
+      "page_size": "Lignes par page"
+    },
     "pedigree": {
       "affected": "atteint",
       "carrier": "porteur",
@@ -135,7 +142,7 @@
       "members": "Membres de la famille",
       "not_affected": "non atteint",
       "not_sequenced": "non séquencé",
-      "proband": "proband",
+      "proband": "cas index",
       "unknown_sex": "sexe inconnu"
     },
     "pubmed_form_field": {
@@ -185,6 +192,11 @@
     },
     "spinner": {
       "loading": "Chargement en cours"
+    },
+    "threshold_bar": {
+      "above_scale": "{{value}}, au-dessus de l'échelle",
+      "below_scale": "{{value}}, en dessous de l'échelle",
+      "no_value": "{{label}} : aucune valeur"
     },
     "timeline": {
       "filters_group": "Filtrer la chronologie par type",
@@ -588,7 +600,79 @@
     "sex": {
       "male": "Masculin",
       "female": "Féminin",
-      "other": "Autre"
+      "other": "Autre",
+      "unknown": "Inconnu"
+    },
+    "onset": {
+      "unknown": "Inconnu",
+      "antenatal": "Anténatal",
+      "congenital": "Congénital",
+      "neonatal": "Néonatal (< 28 jours)",
+      "infantile": "Nourrisson (≥ 28 jours et < 1 an)",
+      "childhood": "Enfance (≥ 1 an et < 5 ans)",
+      "juvenile": "Juvénile (≥ 5 ans et < 16 ans)",
+      "young_adult": "Jeune adulte (≥ 16 ans et < 40 ans)",
+      "middle_age": "Âge moyen (≥ 40 ans et < 60 ans)",
+      "senior": "Aîné (≥ 60 ans)"
+    },
+    "life_status": {
+      "alive": "Vivant",
+      "deceased": "Décédé",
+      "unknown": "Inconnu"
+    },
+    "consanguinity": {
+      "unknown": "Inconnu",
+      "consanguinity": "Consanguinité dans la famille",
+      "no_consanguinity": "Pas de consanguinité dans la famille"
+    },
+    "sample_type": {
+      "blood": "Sang",
+      "solid_tissue": "Tissu solide",
+      "dna": "ADN",
+      "rna": "ARN",
+      "saliva": "Salive",
+      "not_reported": "Non rapporté",
+      "buffy_coat": "Couche leucocytaire",
+      "buccal_swab": "Écouvillon buccal",
+      "brain": "Cerveau",
+      "spinal_cord": "Moelle épinière"
+    },
+    "histology_type": {
+      "tumoral": "Tumoral",
+      "normal": "Normal"
+    },
+    "experimental_strategy": {
+      "wgs": "Séquençage du génome entier",
+      "wxs": "Séquençage de l'exome entier",
+      "rnaseq": "Séquençage de l'ARN (RNA-Seq)",
+      "targeted_dna": "Séquençage ciblé de l'ADN"
+    },
+    "sequencing_read_technology": {
+      "short_read": "Lecture courte",
+      "long_read": "Lecture longue"
+    },
+    "platform": {
+      "illumina": "Illumina",
+      "pacbio": "PacBio",
+      "nanopore": "Nanopore"
+    },
+    "case_category": {
+      "prenatal": "Prénatal",
+      "postnatal": "Postnatal"
+    },
+    "task_type": {
+      "alignment": "Alignement du génome",
+      "alignment_germline_variant_calling": "Alignement du génome et détection des variants germinaux",
+      "alignment_somatic_variant_calling": "Alignement du génome et détection des variants somatiques",
+      "family_variant_calling": "Génotypage conjoint familial",
+      "somatic_variant_calling": "Détection des variants somatiques sur paire tumeur-normal",
+      "tumor_only_variant_calling": "Détection des variants somatiques sur tumeur seule",
+      "radiant_germline_annotation": "Annotation germinale RADIANT",
+      "radiant_somatic_annotation": "Annotation somatique RADIANT",
+      "radiant_germline_cnv_annotation": "Annotation des CNV germinaux RADIANT",
+      "rnaseq_analysis": "Analyse RNA-Seq : profil du transcriptome et détection des fusions de gènes",
+      "clinical_report": "Rapport clinique",
+      "quality_control_metrics": "Métriques de contrôle qualité"
     },
     "classification": {
       "other": "Autre",
@@ -736,8 +820,12 @@
         "or": "ou"
       }
     },
+    "filter": {
+      "fail": "Échoué",
+      "pass": "Réussi"
+    },
     "relationships": {
-      "proband": "Proband",
+      "proband": "Cas index",
       "mother": "Mère",
       "father": "Père",
       "sister": "Sœur",
@@ -745,11 +833,11 @@
       "sibling": "Fratrie",
       "fetus": "Fœtus",
       "child": "Enfant",
-      "daugther": "Fille",
+      "dauc": "Fille",
       "ftwinbro": "Frère jumeau fraternel",
       "ftwinsis": "Sœur jumelle fraternelle",
-      "granddaughter": "Petite-fille",
-      "grandson": "Petit-fils",
+      "grnddau": "Petite-fille",
+      "grndson": "Petit-fils",
       "hbro": "Demi-frère",
       "hsis": "Demi-sœur",
       "itwinbro": "Frère jumeau identique",
@@ -762,6 +850,7 @@
       "muncle": "Oncle maternel",
       "nephew": "Neveu",
       "niece": "Nièce",
+      "other": "Autre",
       "patmem": "Membre de la branche paternelle",
       "paunt": "Tante paternelle",
       "pcousn": "Cousin paternel",
@@ -1004,7 +1093,7 @@
         "gnomad_v3_af": "gnomAD 4.1.0",
         "comphet_of": "Hét. composé de",
         "has_comphet": "Hét. composé",
-        "has_comphet_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le Proband, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
+        "has_comphet_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
         "hgvsg": "ID du variant",
         "hotspot": "Hotspot",
         "hpo_gene_panel": "HPO",
@@ -1228,7 +1317,33 @@
           "x_linked_recessive": "Récessif lié à l’X",
           "x_linked_recessive_abbrev": "XLR",
           "x_linked_recessive_de_novo": "Récessif lié à l’X de novo",
-          "x_linked_recessive_de_novo_abbrev": "XLR DNV"
+          "x_linked_recessive_de_novo_abbrev": "XLR DNV",
+          "denovo": "De novo",
+          "denovo_abbrev": "DNV",
+          "denovo_suspect": "De novo suspecté",
+          "denovo_suspect_abbrev": "DNV?",
+          "possible_denovo": "De novo possible",
+          "possible_denovo_abbrev": "P DNV",
+          "inherited_maternal": "Hérité de la mère",
+          "inherited_maternal_abbrev": "MAT",
+          "inherited_paternal": "Hérité du père",
+          "inherited_paternal_abbrev": "PAT",
+          "possible_inherited_maternal": "Possiblement hérité de la mère",
+          "possible_inherited_maternal_abbrev": "P MAT",
+          "possible_inherited_paternal": "Possiblement hérité du père",
+          "possible_inherited_paternal_abbrev": "P PAT",
+          "recessive": "Récessif",
+          "recessive_abbrev": "REC",
+          "recessive_lowconf": "Récessif (faible confiance)",
+          "recessive_lowconf_abbrev": "REC?",
+          "inheritance_unresolved": "Hérédité non résolue",
+          "inheritance_unresolved_abbrev": "UNR",
+          "mendelian_inconsistent": "Incohérence mendélienne",
+          "mendelian_inconsistent_abbrev": "MI",
+          "unknown_cn": "Nombre de copies inconnu",
+          "unknown_cn_abbrev": "UCN",
+          "x_linked_denovo": "Lié à l’X de novo",
+          "x_linked_denovo_abbrev": "XL DNV"
         },
         "father_zygosity": {
           "het": "Hétérozygote",
@@ -1250,6 +1365,16 @@
           "hom": "Homozygote",
           "hem": "Hémizygote",
           "unk": "Inconnu"
+        },
+        "parental_origin": {
+          "denovo": "De novo",
+          "mother": "Mère",
+          "father": "Père",
+          "both": "Les deux parents",
+          "ambiguous": "Ambigu",
+          "possible_denovo": "De novo possible",
+          "possible_mother": "Possiblement la mère",
+          "possible_father": "Possiblement le père"
         }
       },
       "operators": {
@@ -1284,7 +1409,7 @@
       "pathogenicity_oncology_divider": "Oncologie",
       "occurrence_metrics_divider": "Métriques",
       "occurrence_parental_divider": "Analyse parentale",
-      "frequency_divider_my_organization": "Mon organisation",
+      "frequency_divider_my_network": "Mon réseau",
       "frequency_divider_pulic_cohorts": "Cohortes publiques",
       "badge_wgs": "WGS",
       "badge_wxs": "WXS",
@@ -1336,6 +1461,15 @@
     "unassigned_avatar": {
       "can_assign": "Assigner ce cas",
       "unassigned": "Non assigné"
+    },
+    "genotype_quality": {
+      "label": "QG",
+      "tooltip": "Qualité du génotype : {{level}}",
+      "levels": {
+        "high": "élevée",
+        "moderate": "modérée",
+        "low": "faible"
+      }
     }
   },
   "onboarding": {
@@ -1347,7 +1481,7 @@
       "skip": "Passer"
     },
     "sequencing_experiment": {
-      "seq_id": "Choisissez le membre de la famille dont vous voulez interroger les données de séquençage — proband, parents ou fratrie. Le statut atteint et le lien de parenté sont indiqués à côté de chaque échantillon.",
+      "seq_id": "Choisissez le membre de la famille dont vous voulez interroger les données de séquençage — cas index, parents ou fratrie. Le statut atteint et le lien de parenté sont indiqués à côté de chaque échantillon.",
       "variant_type": "Basculez entre les différents types de variant. Vos filtres sont conservés séparément pour chaque type.",
       "tasks": "Basculez entre les runs d'analyse — par exemple, différentes versions de variant callers — sans perdre vos filtres en cours."
     },
@@ -1850,9 +1984,9 @@
         "ordering_organization_code": "Req. par",
         "ordering_organization_code_tooltip": "Requête faite par",
         "proband_submitter_sample_ids": "Échantillon",
-        "proband_submitter_sample_ids_tooltip": "Identifiant d'échantillon du proband (échantillon tumoral pour les cas somatiques)",
+        "proband_submitter_sample_ids_tooltip": "Identifiant d'échantillon du cas index (échantillon tumoral pour les cas somatiques)",
         "run_names": "Lot",
-        "run_names_tooltip": "Numéro de lot pour l'échantillon du proband",
+        "run_names_tooltip": "Numéro de lot pour l'échantillon du cas index",
         "project_code": "Projet",
         "updated_on": "Dernière modification",
         "updated_on_tooltip": "Date de la dernière modification du cas (aaaa-mm-jj)",
@@ -2160,6 +2294,8 @@
   },
   "variant": {
     "no_data_for_variant": "Aucune donnée pour ce variant.",
+    "exon_label": "Exon :",
+    "exon_value": "Exon : {{rank}}/{{total}}",
     "report": {
       "download": "Télécharger rapport",
       "select_at_least_one": "Sélectionner au moins un élément",
@@ -2194,9 +2330,26 @@
       "cmc_tier": "Tier",
       "cmc_tier_tooltip": "CMC tier. Signification de la mutation. 1 - haute signification, 2 - signification moyenne, 3 - faible signification, Other - Pas de signification prédite (autres mutations)",
       "comphet_genes": "HC",
-      "comphet_genes_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le Proband, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
+      "comphet_genes_tooltip": "Hétérozygotie composite (slivar) : seuls les variants PASS à impact (LoF, Missense, Inframe, Splice Region) hétérozygotes chez le cas index, avec GQ ≥ 20, profondeur ≥ 6 et équilibre allélique entre 0,2 et 0,8, sont pris en compte. Dans les trios, exactement un parent doit porter le variant et aucun ne doit être homozygote.",
       "cn": "CN",
-      "cn_tooltip": "Nombre de copies estimé",
+      "cn_tooltip": "Nombre de copies",
+      "cnf": "CNF",
+      "cnf_tooltip": "Nombre de copies fractionnaire",
+      "cnq": "CNQ",
+      "cnq_tooltip": "Qualité du nombre de copies",
+      "mcn": "MCN",
+      "mcn_tooltip": "Nombre de copies mineur",
+      "mcnf": "MCNF",
+      "mcnf_tooltip": "Nombre de copies mineur fractionnaire",
+      "mcnq": "MCNQ",
+      "mcnq_tooltip": "Qualité du nombre de copies mineur",
+      "maf": "MAF",
+      "maf_tooltip": "Fréquence de l’allèle mineur",
+      "sd": "SD",
+      "sd_tooltip": "Écart-type",
+      "ascn_as": "ASCN",
+      "ascn_as_tooltip": "Nombre de copies spécifique à l’allèle",
+      "cnv_freq_to_tooltip": "Nombre d’échantillons tumeur seule porteurs de ce CNV et leur fréquence dans le réseau.",
       "cytoband": "Cytobande",
       "dbSNP": "dbSNP",
       "end": "Fin",
@@ -2204,6 +2357,42 @@
       "exomiser_acmg_classification_tooltip": "ACMG de Exomiser",
       "exomiser_gene_combined_score": "Exo.",
       "exomiser_gene_combined_score_tooltip": "Score Exomiser calculé en fonction des caractéristiques du variant et des phénotypes du patient",
+      "exomiser_variant_score": "Exo. V",
+      "exomiser_variant_score_tooltip": "Score Exomiser calculé en fonction de la rareté du variant (fréquence allélique) et de sa pathogénicité prédite, indépendamment des phénotypes du patient (0 à 1)",
+      "exomiser_moi": "Exo. M",
+      "exomiser_moi_tooltip": "Mode de transmission Exomiser",
+      "exomiser_rank": "Exo. R",
+      "exomiser_rank_tooltip": "Rang Exomiser du variant",
+      "exomiser_acmg_evidence": "Crit. ACMG Exo.",
+      "exomiser_acmg_evidence_tooltip": "Critères ACMG de Exomiser",
+      "transmission_mode": "Trans.",
+      "transmission_mode_tooltip": "Interprétation potentielle de la dominance génique d’un variant en fonction de son origine parentale et du statut pathologique du patient",
+      "parental_origin": "Origine parentale",
+      "parental_origin_tooltip": "Parent duquel le variant est hérité",
+      "mother_calls": "GT mère",
+      "mother_calls_tooltip": "Génotype de la mère",
+      "mother_cn": "CN mère",
+      "mother_cn_tooltip": "Nombre de copies de la mère",
+      "mother_bc": "BC mère",
+      "mother_bc_tooltip": "Nombre de bins dans la région (mère)",
+      "mother_pe": "PE mère",
+      "mother_pe_tooltip": "Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (mère)",
+      "mother_sm": "SM mère",
+      "mother_sm_tooltip": "Ratio linéaire du nombre de copies de la moyenne du segment (mère)",
+      "mother_name": "ID mère",
+      "mother_name_tooltip": "Identifiant de l’appel DRAGEN de la mère",
+      "father_calls": "GT père",
+      "father_calls_tooltip": "Génotype du père",
+      "father_cn": "CN père",
+      "father_cn_tooltip": "Nombre de copies du père",
+      "father_bc": "BC père",
+      "father_bc_tooltip": "Nombre de bins dans la région (père)",
+      "father_pe": "PE père",
+      "father_pe_tooltip": "Nombre de fragments incorrectement appariés au début et à la fin des points de cassure (père)",
+      "father_sm": "SM père",
+      "father_sm_tooltip": "Ratio linéaire du nombre de copies de la moyenne du segment (père)",
+      "father_name": "ID père",
+      "father_name_tooltip": "Identifiant de l’appel DRAGEN du père",
       "freq_tn": "Fréq. TN (WGS)",
       "freq_tn_tooltip": "Nombre de génomes tumeur-normal comportant ce variant et la fréquence sur l'ensemble du réseau. Seules les occurrences rencontrant le critère ALT > 2 sont considérées pour le calcul des fréquences.",
       "freq_tn_wxs": "Fréq. TN (WXS)",
@@ -2330,6 +2519,13 @@
       "XLD": "Dominant Lié à l'X",
       "XLR": "Récessif Lié à l'X",
       "YL": "Lié à l'Y"
+    },
+    "exomiser_moi": {
+      "AD": "Autosomique dominant",
+      "AR": "Autosomique récessif",
+      "XD": "Dominant lié à l’X",
+      "XR": "Récessif lié à l’X",
+      "MT": "Mitochondrial"
     },
     "predictions": {
       "sift": "SIFT",
@@ -2544,7 +2740,7 @@
         },
         "interpretations": {
           "title": "Interprétations",
-          "my_network": "Mon Réseau",
+          "my_network": "Mon réseau",
           "no_data": "Aucune donnée d'interprétation rapportée"
         },
         "classification": {
@@ -2738,7 +2934,7 @@
     "header": {
       "case": "Cas",
       "cases": "Cas",
-      "germline": "Germinal",
+      "germline": "Germinal solo",
       "germline_family": "Germinal familial",
       "somatic": "Somatique",
       "priority_tooltip": "Priorité",
@@ -2758,7 +2954,7 @@
       "mother": "Mère",
       "name": "Nom (Prénom / Nom de famille)",
       "no_patient": "Aucune information du patient disponible",
-      "proband": "Proband",
+      "proband": "Cas index",
       "sex": "Sexe",
       "submitter_patient_id": "ID patient org.",
       "submitter_patient_id_tooltip": "ID patient de l’organisation",
@@ -2808,7 +3004,7 @@
       "phenotypes_non_observed": "Non-observé",
       "phenotypes_observed": "Observé",
       "platform": "Plateforme",
-      "pre_postnatal": "Pre/Postnatal",
+      "pre_postnatal": "Pré/Postnatal",
       "prescriber": "Prescripteur",
       "prescriber_tooltip": "Médecin prescripteur",
       "prescribing_inst": "Établissement presc.",
@@ -2849,12 +3045,13 @@
       "title": "Détails",
       "type": "Type",
       "updated_on": "Dernière modification",
+      "view_files": "Voir fichiers",
       "view_variants": "Voir variants"
     },
     "variants": {
       "title": "Variants",
       "filters": {
-        "proband": "Proband",
+        "proband": "Cas index",
         "affected_status_code": {
           "affected": "Affecté",
           "non_affected": "Non-affecté",
@@ -2867,12 +3064,19 @@
         },
         "cnv": "CNV",
         "cnv_to": "CNV (TO)",
+        "cnv_to_tooltip": "CNV (tumeur seule)",
         "latest": "Récente",
         "no_cnv_tooltip": "Aucun CNV pour cet échantillon",
         "no_snv_tooltip": "Aucun SNV pour cet échantillon",
         "sample_submitter_id": "ID soumissionnaire :",
         "sample_id": "ID échantillon",
         "select_task_label": "Pipeline produisant des lectures alignées et des variants identifiés.",
+        "task_type": {
+          "alignment_germline_variant_calling": "Appels individuels",
+          "radiant_germline_cnv_annotation": "Analyse familiale",
+          "radiant_germline_annotation": "Annotation germinale",
+          "family_variant_calling": "Génotypage conjoint familial"
+        },
         "sequencing_id": "ID Séq.",
         "snv": "SNV",
         "snv_tn": "SNV (TN)",
@@ -3006,7 +3210,7 @@
     "overview": {
       "title": "Résumé",
       "interpretation": "Interprétation",
-      "my_network": "Mon Réseau",
+      "my_network": "Mon réseau",
       "classification": "Classifications",
       "exomiser": "Exomiser",
       "details": "Détails",
@@ -3017,7 +3221,6 @@
       "patients_tooltip": "Nombre de génomes germinaux comportant ce variant et la fréquence sur l’ensemble du réseau. Seules les occurrences rencontrant les critères Filtre = PASS et QG ≥ 20 sont considérées pour le calcul des fréquences.",
       "gnom_ad": "gnomAD",
       "gnom_ad_info_tooltip": "gnomAD 4.1.0 Joint (fréquence)",
-      "exon": "Exon",
       "most_deleterious_consequence_notice": "Ce transcrit a été sélectionné car il représente la conséquence la plus délétère.",
       "view_all_transcripts": "Voir tous les transcrits",
       "prediction_scores": "Scores de prédiction",
@@ -3205,7 +3408,7 @@
           "test": "Analyse"
         },
         "expand": {
-          "patient_id": "ID du proband du cas",
+          "patient_id": "ID du cas index",
           "copy": "Copier",
           "copy_success": "Copié dans le presse-papiers"
         }
@@ -3225,9 +3428,7 @@
           "case_tooltip": "ID du cas et du séquençage",
           "date": "Date",
           "date_tooltip": "Date de la dernière modification du cas (aaaa-mm-jj)",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filtre",
-          "filter_pass": "Pass",
           "gq": "QG",
           "gq_tooltip": "Qualité du génotypage",
           "inheritance": "Hérédité",
@@ -3251,9 +3452,7 @@
         "filters": {
           "analysis_catalog_code": "Analyse",
           "diagnosis_lab_code": "Lab. de diagnostic",
-          "filter_fail": "Fail",
           "filter_is_pass": "Filtre",
-          "filter_pass": "Pass",
           "search_hpo": "Recherche par phénotype",
           "search_hpo_placeholder": "Filtrer par phénotype HPO",
           "sex_code": "Sexe",

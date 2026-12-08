@@ -109,7 +109,7 @@ jobs:
           SHARDS=(
             "cypress/api/Cases/Autocomplete/*.cy.ts,cypress/api/Documents/*.cy.ts,cypress/api/Documents/DownloadUrl/*.cy.ts,cypress/api/Documents/Search/*.cy.ts,cypress/api/Patients/Batch/ProcessWorker/*.cy.ts,cypress/api/Sequencing/Batch/ProcessWorker/*.cy.ts,cypress/e2e/CaseEntity/Details/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/QueryBuilder/*.cy.ts,cypress/e2e/CaseEntity/Variants/Somatic/SNV_TN/QueryBuilder/*.cy.ts,cypress/e2e/CaseEntity/Variants/Somatic/SNV_TN/SavedFilters/*.cy.ts,cypress/e2e/Connexion/*.cy.ts,cypress/e2e/Files/*.cy.ts,cypress/e2e/VariantEntity/EvidCond/*.cy.ts,cypress/e2e/VariantEntity/Patients/Filters/*.cy.ts"
             "cypress/api/Cases/Batch/*.cy.ts,cypress/api/Cases/Search/*.cy.ts,cypress/api/Documents/Autocomplete/*.cy.ts,cypress/api/Genes/Autocomplete/*.cy.ts,cypress/api/Occurrences/Somatic/SNV/List/*.cy.ts,cypress/api/Sequencing/Batch/*.cy.ts,cypress/api/Variants/**/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/Facets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/Table/*.cy.ts,cypress/e2e/CaseEntity/Variants/Somatic/SNV_TN/Table/*.cy.ts,cypress/e2e/Cases/Filters/*.cy.ts,cypress/e2e/VariantEntity/Frequency/*.cy.ts,cypress/e2e/VariantEntity/Overview/*.cy.ts,cypress/e2e/VariantEntity/Patients/*.cy.ts"
-            "cypress/api/Cases/*.cy.ts,cypress/api/Cases/AssignmentCandidates/*.cy.ts,cypress/api/Genes/Search/*.cy.ts,cypress/api/Hpo/**/*.cy.ts,cypress/api/Occurrences/Germline/SNV/List/*.cy.ts,cypress/api/Occurrences/Somatic/SNV/Count/*.cy.ts,cypress/api/Patients/Batch/*.cy.ts,cypress/api/Samples/Batch/ProcessWorker/*.cy.ts,cypress/e2e/CaseEntity/Files/**/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/Facets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/FavoriteFacets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/QueryBuilder/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/SavedFilters/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/Table/*.cy.ts"
+            "cypress/api/Cases/*.cy.ts,cypress/api/Cases/AssignmentCandidates/*.cy.ts,cypress/api/Cases/Entity/*.cy.ts,cypress/api/Genes/Search/*.cy.ts,cypress/api/Hpo/**/*.cy.ts,cypress/api/Occurrences/Germline/SNV/List/*.cy.ts,cypress/api/Occurrences/Somatic/SNV/Count/*.cy.ts,cypress/api/Patients/Batch/*.cy.ts,cypress/api/Samples/Batch/ProcessWorker/*.cy.ts,cypress/e2e/CaseEntity/Files/**/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/Facets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/FavoriteFacets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/QueryBuilder/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/SavedFilters/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/Table/*.cy.ts"
             "cypress/api/Batches/*.cy.ts,cypress/api/Cases/Documents/*.cy.ts,cypress/api/Mondo/**/*.cy.ts,cypress/api/Occurrences/Germline/CNV/**/*.cy.ts,cypress/api/Occurrences/Germline/SNV/Count/*.cy.ts,cypress/api/Samples/Batch/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/IGV/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/OverlappingGenes/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/CNV/SavedFilters/*.cy.ts,cypress/e2e/CaseEntity/Variants/Germline/SNV/IGV/*.cy.ts,cypress/e2e/CaseEntity/Variants/Somatic/SNV_TN/Facets/*.cy.ts,cypress/e2e/CaseEntity/Variants/Somatic/SNV_TO/**/*.cy.ts,cypress/e2e/Cases/*.cy.ts,cypress/e2e/Files/Filters/*.cy.ts"
           )
 
@@ -123,30 +123,31 @@ jobs:
           mkdir -p /app && tar -xzf /tmp/source.tar.gz -C /app
           cd /app && npm ci
           npm install --no-save mochawesome mochawesome-merge mochawesome-report-generator cypress-multi-reporters mocha-junit-reporter
-          mkdir -p cypress/results cypress/screenshots
-          node -e "process.stdout.write(JSON.stringify({reporterEnabled:\"mochawesome,mocha-junit-reporter\",mochawesomeReporterOptions:{reportDir:\"cypress/results\",overwrite:false,html:false,json:true},mochaJunitReporterReporterOptions:{mochaFile:\"cypress/results/results-[hash].xml\"}}))" > /tmp/reporters-config.json
+          RESULTS=test-results/cypress
+          mkdir -p "$RESULTS/screenshots"
+          node -e "process.stdout.write(JSON.stringify({reporterEnabled:\"mochawesome,mocha-junit-reporter\",mochawesomeReporterOptions:{reportDir:\"$RESULTS\",overwrite:false,html:false,json:true},mochaJunitReporterReporterOptions:{mochaFile:\"$RESULTS/results-[hash].xml\"}}))" > /tmp/reporters-config.json
           set +e
           npx cypress run ${CYPRESS_SPEC:+--spec "$CYPRESS_SPEC"} --reporter cypress-multi-reporters --reporter-options "configFile=/tmp/reporters-config.json"
           CYPRESS_EXIT=$?
           set -e
           REPORT_URL=""
           FAIL_COUNT=0
-          if compgen -G "cypress/results/*.json" > /dev/null 2>&1; then
-            npx mochawesome-merge cypress/results/*.json -o /tmp/mochawesome.json
+          if compgen -G "$RESULTS/*.json" > /dev/null 2>&1; then
+            npx mochawesome-merge "$RESULTS"/*.json -o /tmp/mochawesome.json
             npx marge /tmp/mochawesome.json --reportDir /tmp/html-report --inline --charts
             aws s3 cp /tmp/html-report/mochawesome.html "$S3_PREFIX/report.html" --content-type text/html
             aws s3 cp /tmp/mochawesome.json "$S3_PREFIX/mochawesome.json"
             REPORT_URL=$(aws s3 presign "$S3_PREFIX/report.html" --expires-in 86400)
             FAIL_COUNT=$(node -e "let d=\"\";process.stdin.on(\"data\",c=>d+=c);process.stdin.on(\"end\",()=>{try{process.stdout.write(String(JSON.parse(d).stats.failures||0))}catch(e){process.stdout.write(\"0\")}})" < /tmp/mochawesome.json 2>/dev/null || echo 0)
           fi
-          if compgen -G "cypress/results/*.xml" > /dev/null 2>&1; then
-            node -e "const fs=require(\"fs\");const files=process.argv.slice(1).filter(f=>fs.existsSync(f));const suites=files.flatMap(f=>{const c=fs.readFileSync(f,\"utf8\");const w=[...c.matchAll(/<testsuite(?!s)[\\s\\S]*?<\\/testsuite>/g)].map(m=>m[0]);const s=[...c.matchAll(/<testsuite(?!s)[^>]*\\/>/g)].map(m=>m[0].replace(/\\/>/,\"><\\/testsuite>\"));return [...w,...s];});if(suites.length)fs.writeFileSync(\"/tmp/results.xml\",\"<testsuites>\\n\"+suites.join(\"\\n\")+\"\\n</testsuites>\");" cypress/results/*.xml
+          if compgen -G "$RESULTS/*.xml" > /dev/null 2>&1; then
+            node -e "const fs=require(\"fs\");const files=process.argv.slice(1).filter(f=>fs.existsSync(f));const suites=files.flatMap(f=>{const c=fs.readFileSync(f,\"utf8\");const w=[...c.matchAll(/<testsuite(?!s)[\\s\\S]*?<\\/testsuite>/g)].map(m=>m[0]);const s=[...c.matchAll(/<testsuite(?!s)[^>]*\\/>/g)].map(m=>m[0].replace(/\\/>/,\"><\\/testsuite>\"));return [...w,...s];});if(suites.length)fs.writeFileSync(\"/tmp/results.xml\",\"<testsuites>\\n\"+suites.join(\"\\n\")+\"\\n</testsuites>\");" "$RESULTS"/*.xml
             aws s3 cp /tmp/results.xml "$S3_PREFIX/results.xml" --content-disposition "attachment; filename=results.xml"
           fi
-          fail_count=$(find cypress/screenshots -name "*.png" 2>/dev/null | wc -l | tr -d " ")
+          fail_count=$(find "$RESULTS/screenshots" -name "*.png" 2>/dev/null | wc -l | tr -d " ")
           SURL=""
           if [ "$fail_count" -gt 0 ]; then
-            zip -r /tmp/screenshots.zip cypress/screenshots/
+            zip -r /tmp/screenshots.zip "$RESULTS/screenshots/"
             aws s3 cp /tmp/screenshots.zip "$S3_PREFIX/screenshots.zip"
             SURL=$(aws s3 presign "$S3_PREFIX/screenshots.zip" --expires-in 86400)
           fi

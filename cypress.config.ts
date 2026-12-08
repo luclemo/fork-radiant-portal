@@ -107,8 +107,9 @@ export default defineConfig({
     defaultCommandTimeout: 15000,
     pageLoadTimeout: 30000,
     downloadsFolder: `cypress/downloads/${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}`,
-    screenshotsFolder: `cypress/screenshots/${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}`,
-    videosFolder: `cypress/videos/${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}`,
+    // The Ferlease shard command, set in the infra, uploads only cypress/screenshots
+    screenshotsFolder: `${isFerlease() ? "cypress" : "test-results/cypress"}/screenshots/${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}`,
+    videosFolder: `test-results/cypress/videos/${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}`,
   },
   retries: {
     runMode: 2,
@@ -117,7 +118,7 @@ export default defineConfig({
   reporter: "mocha-junit-reporter",
   reporterOptions: {
     mochaFile:
-      "cypress/results/" +
+      "test-results/cypress/" +
       `${getName(process.env.CYPRESS_BASE_URL, process.env.CYPRESS_PARALLEL)}/` +
       strDate +
       "_" +

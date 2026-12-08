@@ -11,8 +11,9 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import getItemPriority, { PRIORITY_ORDER } from '@/components/base/data-table/filters/options/option-priority';
-import getItemStatus from '@/components/base/data-table/filters/options/option-status';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import { useI18n } from '@/components/hooks/i18n';
+import usePersistedAddedFilters from '@/components/hooks/use-persisted-added-filters';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
 import { caseApi } from '@/utils/api';
@@ -34,8 +35,8 @@ const CRITERIAS = {
   status_code: { key: 'status_code', weight: 2, visible: true },
   case_type: { key: 'case_type', weight: 3, visible: true },
   diagnosis_lab_code: { key: 'diagnosis_lab_code', weight: 4, visible: true },
+  analysis_catalog_code: { key: 'analysis_catalog_code', weight: 5, visible: true },
   project_code: { key: 'project_code', visible: false },
-  analysis_catalog_code: { key: 'analysis_catalog_code', visible: false },
   ordering_organization_code: { key: 'ordering_organization_code', visible: false },
   panel_code: { key: 'panel_code', visible: false },
   life_status_code: { key: 'proband_life_status_code', visible: false },
@@ -58,7 +59,14 @@ export const FILTER_DEFAULTS = {
 
 const PRIORITY_PARAM = 'priority';
 
+export const ADDED_FILTERS_STORAGE_KEY = 'case-exploration-added-filters';
+
 const CASE_TYPE_ORDER = ['germline_family', 'germline', 'somatic'];
+
+const OPTION_TRANSLATION_PREFIXES = {
+  life_status_code: 'common.life_status',
+  case_category_code: 'common.case_category',
+};
 
 async function fetchFilters(tenant: string) {
   const response = await caseApi.casesFilters(tenant);
@@ -70,7 +78,10 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
   const { tenant } = useTenant();
   const [searchParams, setSearchParams] = useSearchParams();
   const sessionUser = useRouteLoaderData<{ sub: string }>(PROTECTED_LAYOUT_ROUTE_ID);
-  const [changedFilterButtons, setChangedFilterButtons] = useState<string[]>([]);
+  const [changedFilterButtons, setChangedFilterButtons] = usePersistedAddedFilters(
+    ADDED_FILTERS_STORAGE_KEY,
+    CRITERIAS,
+  );
   const [openFilters, setOpenFilters] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = usePersistedFilters<StringArrayRecord>('case-exploration-filters', {
     ...FILTER_DEFAULTS,
@@ -134,7 +145,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
         case 'status_code':
           return {
             ...baseOption,
-            options: sortOptions(getItemStatus(apiFilters[key] || [], t)),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, 'case_exploration.status')),
           };
         case 'case_type':
           return {
@@ -147,6 +158,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
             })),
           };
         case 'diagnosis_lab_code':
+        case 'analysis_catalog_code':
           return {
             ...baseOption,
             popoverSize: 'lg' as PopoverSize,
@@ -155,7 +167,6 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
             withTooltip: true,
           };
         case 'project_code':
-        case 'analysis_catalog_code':
         case 'ordering_organization_code':
         case 'panel_code':
           return {
@@ -171,7 +182,7 @@ function FiltersGroupForm({ loading = true, setSearchCriteria, extraFilters, onC
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(apiFilters[key] || []),
+            options: sortOptions(getValueSetOptions(apiFilters[key] || [], t, OPTION_TRANSLATION_PREFIXES[key])),
           };
         default:
           return baseOption;

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { TFunction } from 'i18next';
 
 import PedigreeFemaleAffectedIcon from '@/components/base/icons/pedigree-female-affected-icon';
+import PedigreeFemaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-female-affected-not-sequenced-icon';
 import PedigreeFemaleCarrierIcon from '@/components/base/icons/pedigree-female-carrier-icon';
 import PedigreeFemaleDeceasedIcon from '@/components/base/icons/pedigree-female-deceased-icon';
 import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-female-not-affected-icon';
@@ -9,6 +10,7 @@ import PedigreeFemaleNotSequencedIcon from '@/components/base/icons/pedigree-fem
 import PedigreeFemaleProbandAffectedIcon from '@/components/base/icons/pedigree-female-proband-affected-icon';
 import PedigreeFemaleProbandIcon from '@/components/base/icons/pedigree-female-proband-icon';
 import PedigreeMaleAffectedIcon from '@/components/base/icons/pedigree-male-affected-icon';
+import PedigreeMaleAffectedNotSequencedIcon from '@/components/base/icons/pedigree-male-affected-not-sequenced-icon';
 import PedigreeMaleCarrierIcon from '@/components/base/icons/pedigree-male-carrier-icon';
 import PedigreeMaleDeceasedIcon from '@/components/base/icons/pedigree-male-deceased-icon';
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
@@ -16,6 +18,7 @@ import PedigreeMaleNotSequencedIcon from '@/components/base/icons/pedigree-male-
 import PedigreeMaleProbandAffectedIcon from '@/components/base/icons/pedigree-male-proband-affected-icon';
 import PedigreeMaleProbandIcon from '@/components/base/icons/pedigree-male-proband-icon';
 import PedigreeUnknownAffectedIcon from '@/components/base/icons/pedigree-unknown-affected-icon';
+import PedigreeUnknownAffectedNotSequencedIcon from '@/components/base/icons/pedigree-unknown-affected-not-sequenced-icon';
 import PedigreeUnknownCarrierIcon from '@/components/base/icons/pedigree-unknown-carrier-icon';
 import PedigreeUnknownDeceasedIcon from '@/components/base/icons/pedigree-unknown-deceased-icon';
 import PedigreeUnknownNotAffectedIcon from '@/components/base/icons/pedigree-unknown-not-affected-icon';
@@ -23,6 +26,9 @@ import PedigreeUnknownNotSequencedIcon from '@/components/base/icons/pedigree-un
 import PedigreeUnknownProbandAffectedIcon from '@/components/base/icons/pedigree-unknown-proband-affected-icon';
 import PedigreeUnknownProbandIcon from '@/components/base/icons/pedigree-unknown-proband-icon';
 import type { IconType } from '@/components/base/icons/types';
+import GenotypeQualityIndicator, {
+  getGenotypeQualityTooltip,
+} from '@/components/base/indicators/genotype-quality-indicator';
 import { useI18n } from '@/components/hooks/i18n';
 import { cn } from '@/components/lib/utils';
 
@@ -42,6 +48,8 @@ export type PedigreeMember = {
   /** Not sequenced members get a dashed symbol */
   isSequenced?: boolean;
   status?: 'error';
+  /** Shown after the sublabel, never for a member that is not sequenced */
+  genotypeQuality?: number;
 };
 
 type PedigreeDiagramProps = {
@@ -57,6 +65,7 @@ type PedigreeVariant =
   | 'carrier'
   | 'deceased'
   | 'notSequenced'
+  | 'affectedNotSequenced'
   | 'proband'
   | 'probandAffected';
 
@@ -67,6 +76,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeMaleCarrierIcon,
     deceased: PedigreeMaleDeceasedIcon,
     notSequenced: PedigreeMaleNotSequencedIcon,
+    affectedNotSequenced: PedigreeMaleAffectedNotSequencedIcon,
     proband: PedigreeMaleProbandIcon,
     probandAffected: PedigreeMaleProbandAffectedIcon,
   },
@@ -76,6 +86,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeFemaleCarrierIcon,
     deceased: PedigreeFemaleDeceasedIcon,
     notSequenced: PedigreeFemaleNotSequencedIcon,
+    affectedNotSequenced: PedigreeFemaleAffectedNotSequencedIcon,
     proband: PedigreeFemaleProbandIcon,
     probandAffected: PedigreeFemaleProbandAffectedIcon,
   },
@@ -85,6 +96,7 @@ const PEDIGREE_ICONS: Record<PedigreeSex, Record<PedigreeVariant, ComponentType<
     carrier: PedigreeUnknownCarrierIcon,
     deceased: PedigreeUnknownDeceasedIcon,
     notSequenced: PedigreeUnknownNotSequencedIcon,
+    affectedNotSequenced: PedigreeUnknownAffectedNotSequencedIcon,
     proband: PedigreeUnknownProbandIcon,
     probandAffected: PedigreeUnknownProbandAffectedIcon,
   },
@@ -106,14 +118,20 @@ const BOTTOM_ROW_Y = 132;
 const LABEL_LINE_HEIGHT = 18;
 const LABEL_FIRST_LINE = ICON_SIZE / 2 + 18;
 const LABELS_HEIGHT = LABEL_FIRST_LINE + LABEL_LINE_HEIGHT + 8;
+// Distance from the top of a 12px text line to its baseline
+const TEXT_XS_ASCENT = 13;
 const LINE_CLASS = 'stroke-muted-foreground';
 
+function getGenotypeQuality(member: PedigreeMember) {
+  return member.isSequenced === false ? undefined : member.genotypeQuality;
+}
+
 /**
- * One icon per member: the Figma set has no icon combining two states, so the first match wins.
+ * One icon per member: the icon set only draws some combinations of states, so the first match wins.
  */
 function getVariant(member: PedigreeMember): PedigreeVariant {
   if (member.isProband) return member.isAffected ? 'probandAffected' : 'proband';
-  if (member.isSequenced === false) return 'notSequenced';
+  if (member.isSequenced === false) return member.isAffected ? 'affectedNotSequenced' : 'notSequenced';
   if (member.isAffected) return 'affected';
   if (member.isDeceased) return 'deceased';
   if (member.isCarrier) return 'carrier';
@@ -129,6 +147,8 @@ type PedigreeSymbolProps = {
 function PedigreeSymbol({ member, x, y }: PedigreeSymbolProps) {
   const isError = member.status === 'error';
   const Icon = PEDIGREE_ICONS[member.sex][getVariant(member)];
+  const genotypeQuality = getGenotypeQuality(member);
+  const sublabelY = y + LABEL_FIRST_LINE + LABEL_LINE_HEIGHT;
 
   return (
     <g>
@@ -151,15 +171,30 @@ function PedigreeSymbol({ member, x, y }: PedigreeSymbolProps) {
       >
         {member.label}
       </text>
-      {member.sublabel && (
-        <text
-          x={x}
-          y={y + LABEL_FIRST_LINE + LABEL_LINE_HEIGHT}
-          textAnchor="middle"
-          className="fill-muted-foreground text-xs"
-        >
+      {member.sublabel && genotypeQuality === undefined && (
+        <text x={x} y={sublabelY} textAnchor="middle" className="fill-muted-foreground text-xs">
           {member.sublabel}
         </text>
+      )}
+      {/* HTML line, so the GQ indicator keeps its look and tooltip */}
+      {genotypeQuality !== undefined && (
+        <foreignObject
+          x={x - LABEL_SLOT / 2}
+          y={sublabelY - TEXT_XS_ASCENT}
+          width={LABEL_SLOT}
+          height={LABEL_LINE_HEIGHT}
+          className="overflow-visible"
+        >
+          <div className="flex items-center justify-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
+            {member.sublabel && (
+              <>
+                <span>{member.sublabel}</span>
+                <span>·</span>
+              </>
+            )}
+            <GenotypeQualityIndicator value={genotypeQuality} variant="inline" isFocusable={false} />
+          </div>
+        </foreignObject>
       )}
     </g>
   );
@@ -177,10 +212,13 @@ const SEX_KEYS: Record<PedigreeSex, string> = {
 function getMemberDescription(member: PedigreeMember, t: TFunction<string, undefined>) {
   const probandLabel = t('a11y.pedigree.proband');
   const labelNamesProband = member.label.toLowerCase().includes(probandLabel.toLowerCase());
+  const genotypeQuality = getGenotypeQuality(member);
 
   return [
     member.label,
     member.sublabel,
+    genotypeQuality !== undefined &&
+      `${t('common.genotype_quality.label')} ${Math.round(genotypeQuality)} (${getGenotypeQualityTooltip(genotypeQuality, t)})`,
     t(SEX_KEYS[member.sex]),
     member.isProband && !labelNamesProband && probandLabel,
     member.isAffected ? t('a11y.pedigree.affected') : t('a11y.pedigree.not_affected'),

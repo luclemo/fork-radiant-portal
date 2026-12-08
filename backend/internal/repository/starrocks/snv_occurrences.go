@@ -32,6 +32,24 @@ func AddImplicitSNVOccurrencesFilters(snvTable types.Table, seqId int, taskId in
 	return tx.Where(fmt.Sprintf("%s.%s = ? AND %s.task_id = ? AND %s.part=?", alias, seqIdColumn, alias, alias), seqId, taskId, part)
 }
 
+// pageLocusIds runs the list's page query (filters, sort, limit) and returns the loci it keeps.
+func pageLocusIds(snvTable types.Table, pageQuery *gorm.DB) ([]string, error) {
+	var locusIds []string
+	if err := pageQuery.Select(fmt.Sprintf("%s.locus_id", snvTable.Alias)).Scan(&locusIds).Error; err != nil {
+		return nil, fmt.Errorf("error fetching the page's loci: %w", err)
+	}
+	return locusIds, nil
+}
+
+// joinSNVInterpretations joins the interpretation counts and the "own interpretation" flag of the page's
+// loci. They are passed as literals: StarRocks pushes only literal predicates down to a JDBC scan, so an
+// IN (subquery) would read every interpretation of the tenant from Postgres.
+func joinSNVInterpretations(snvTable types.Table, interpretationTable types.Table, classificationColumn string, caseId int, seqId int, locusIds []string, tx *gorm.DB) *gorm.DB {
+	return tx.Joins(fmt.Sprintf("LEFT JOIN (SELECT locus_id, MAX(own) AS own, to_json(map_agg(NULLIF(%[1]s, ''), classification_count)) AS classification_counts FROM (SELECT locus_id, %[1]s, COUNT(1) AS classification_count, MAX(IF(case_id = ? AND sequencing_id = ?, 1, 0)) AS own FROM %[2]s WHERE locus_id IN (?) GROUP BY locus_id, %[1]s) i_rows GROUP BY locus_id) i ON i.locus_id = %[3]s.locus_id",
+		classificationColumn, interpretationTable.TenantQualifiedName(utils.CtxOf(tx)), snvTable.Alias),
+		fmt.Sprintf("%d", caseId), fmt.Sprintf("%d", seqId), locusIds)
+}
+
 func JoinSNVOccurrencesWithVariants(snvTable types.Table, tx *gorm.DB) *gorm.DB {
 	return tx.Joins(fmt.Sprintf("JOIN %s %s ON %s.locus_id=%s.locus_id", types.VariantTable.TenantQualifiedName(utils.CtxOf(tx)), types.VariantTable.Alias, types.VariantTable.Alias, snvTable.Alias))
 }
@@ -219,6 +237,7 @@ func AggregateSNV(snvTable types.Table, seqId int, taskId int, userQuery types.A
 	}
 	aggCol := userQuery.GetAggregateField()
 	var sel string
+	var selArgs []interface{}
 	if aggCol.IsArray {
 		//Example :  select unnest  as bucket, count(distinct o.locus_id) as c from occurrences o
 		//join variants v on v.locus_id=o.locus_id
@@ -228,13 +247,15 @@ func AggregateSNV(snvTable types.Table, seqId int, taskId int, userQuery types.A
 		tx = tx.Joins(unnestJoin)
 		sel = fmt.Sprintf("unnest as bucket, count(distinct %s.locus_id) as count", snvTable.Alias)
 	} else {
-		sel = fmt.Sprintf("%s.%s as bucket, count(distinct %s.locus_id) as count", aggCol.Table.Alias, aggCol.Name, snvTable.Alias)
+		var bucket string
+		bucket, selArgs = aggCol.BucketSQL()
+		sel = fmt.Sprintf("%s as bucket, count(distinct %s.locus_id) as count", bucket, snvTable.Alias)
 	}
 
-	tx = tx.Select(sel).
+	tx = tx.Select(sel, selArgs...).
 		Where(fmt.Sprintf("%s.%s is not null", aggCol.Table.Alias, aggCol.Name)). //We don't want to count null values
-		Group("bucket").Order("count asc, bucket asc")
-	if err = tx.Find(&aggregation).Error; err != nil {
+		Group("bucket")
+	if err = orderedAggregation(db, aggCol, tx).Find(&aggregation).Error; err != nil {
 		return nil, fmt.Errorf("error query aggragation: %w", err)
 	}
 	return aggregation, nil

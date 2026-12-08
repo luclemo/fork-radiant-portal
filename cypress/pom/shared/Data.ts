@@ -6,6 +6,7 @@ const DIAGLAB_GERMLINE_VALUE = 'LDM-CHUSJ';
 const PATIENT_GERMLINE_VALUE = '1558';
 const CASE_SOMATIC_VALUE = '1226';
 const REL_PROBAND_VALUE = 'proband';
+const REL_PROBAND_LABEL = 'Proband';
 const UPDATED_DATE_VALUE = '2026-';
 
 export const data = {
@@ -38,8 +39,8 @@ export const data = {
       seq_id: '1044',
       sample_id: 'S13224',
       relationship: REL_PROBAND_VALUE,
-      sample_type: 'dna',
-      histology: 'normal',
+      sample_type: 'DNA',
+      histology: 'Normal',
       exp_strat: 'wgs',
       seq_status: 'Closed',
       last_update: '2026-09-21',
@@ -49,7 +50,7 @@ export const data = {
     task: {
       task_id: '1175',
       type: 'Genome Alignment and Germline Variant Calling',
-      patient: REL_PROBAND_VALUE,
+      patient: REL_PROBAND_LABEL,
       created_on: '2026-08-20',
     },
   },
@@ -86,7 +87,8 @@ export const data = {
     size: '1.43 GB',
     case: CASE_GERMLINE_VALUE,
     diag_lab: DIAGLAB_GERMLINE_VALUE,
-    relationship: REL_PROBAND_VALUE,
+    relationship: 'Proband',
+    relationship_code: REL_PROBAND_VALUE,
     patient: PATIENT_GERMLINE_VALUE,
     sample: 'S13224',
     task: '1000092',
@@ -114,7 +116,7 @@ export const data = {
     cmc: null,
     patients: '2 (6.67e-1)',
     transcript_id: 'ENST00000405460',
-    exon: '82 / 90',
+    exon: '82/90',
     dna_change: 'c.17667C>G',
     omim: {
       condition: 'Febrile seizures, familial, 4',
@@ -185,7 +187,7 @@ export const data = {
     },
     interpreted: {
       case: CASE_GERMLINE_VALUE,
-      relationship: REL_PROBAND_VALUE,
+      relationship: 'Proband',
       date: '2026-10-08',
       primary_condition_name: 'adrenocortical insufficiency',
       primary_condition_id: 'MONDO:0000004',

@@ -3,17 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import type { PatientFilters, SearchCriterion } from '@/api/api';
-import { ApplicationId, type PortalConfig } from '@/components/cores/applications-config';
 import { renderWithProviders } from '@/components/tests/render-with-providers';
 import { worker } from '@/components/tests/setup-browser';
 
 import FiltersGroupForm from './patient-exploration-table-filters';
-
-const config = {
-  variant_entity: { app_id: ApplicationId.variant_entity },
-  admin: { admin_code: 'admin', app_id: ApplicationId.admin },
-  portal: { name: '', default_language: 'en', navigation: {} },
-} as unknown as PortalConfig;
 
 const PATIENT_FILTERS: PatientFilters = {
   vital_status: [],
@@ -30,25 +23,75 @@ const PATIENT_FILTERS: PatientFilters = {
   diagnosis_type_cohort: [],
 } as unknown as PatientFilters;
 
+function getFilterKeys(container: HTMLElement) {
+  return Array.from(container.querySelectorAll('[data-cy^="filter-button-"]')).map(button =>
+    button.getAttribute('data-cy')?.replace('filter-button-', ''),
+  );
+}
+
 async function renderFilters() {
   worker.use(http.get('*/api/:tenant/patients/filters', () => HttpResponse.json(PATIENT_FILTERS)));
   const setSearchCriteria = vi.fn<(searchCriteria: SearchCriterion[]) => void>();
-  const screen = await renderWithProviders(<FiltersGroupForm loading={false} setSearchCriteria={setSearchCriteria} />, {
-    config,
-  });
+  const screen = await renderWithProviders(<FiltersGroupForm loading={false} setSearchCriteria={setSearchCriteria} />);
   return { screen, setSearchCriteria };
 }
 
 describe('Patient exploration filters', () => {
-  it('shows the diagnosis category filter right after the integrated diagnosis', async () => {
+  it('shows the default filters in order, the others under More', async () => {
     const { screen } = await renderFilters();
     await expect.element(screen.getByRole('button', { name: 'Diagnosis category' })).toBeVisible();
 
-    const names = screen
-      .getByRole('button')
+    expect(getFilterKeys(screen.container)).toEqual([
+      'organization_code',
+      'cns_diagnosis_category',
+      'cns_integrated_diagnosis',
+      'age_at_initial_dx_group',
+      'vital_status',
+      'more',
+    ]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const moreOptions = screen
+      .getByRole('option')
       .elements()
-      .map(button => button.textContent?.trim());
-    expect(names.indexOf('Diagnosis category')).toBe(names.indexOf('Diagnosis') + 1);
+      .map(option => option.textContent?.trim());
+    expect(moreOptions).toEqual(['Chemotherapy agents', 'Radiation', 'Cohort']);
+  });
+
+  it('keeps a filter added from More in the filter row', async () => {
+    const { screen } = await renderFilters();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Radiation' }));
+
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('got_radiation_ever');
+  });
+
+  it('keeps a filter added from More with no value after leaving the page', async () => {
+    const { screen } = await renderFilters();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Radiation' }));
+    await expect.poll(() => getFilterKeys(screen.container)).toContain('got_radiation_ever');
+
+    await screen.unmount();
+    const { screen: returned } = await renderFilters();
+
+    await expect.poll(() => getFilterKeys(returned.container)).toContain('got_radiation_ever');
+  });
+
+  it('keeps a filter from More with a saved value after the default filters', async () => {
+    localStorage.setItem('patient-exploration-filters', JSON.stringify({ chemotherapy_agents: ['Cisplatin'] }));
+    const { screen } = await renderFilters();
+    await expect.element(screen.getByRole('button', { name: 'Diagnosis category' })).toBeVisible();
+
+    expect(getFilterKeys(screen.container)).toEqual([
+      'organization_code',
+      'cns_diagnosis_category',
+      'cns_integrated_diagnosis',
+      'age_at_initial_dx_group',
+      'vital_status',
+      'chemotherapy_agents',
+      'more',
+    ]);
   });
 
   it('lists the categories in alphabetical order and filters on the selected one', async () => {

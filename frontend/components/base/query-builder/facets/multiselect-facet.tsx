@@ -116,11 +116,11 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
     const multiAggregates = (apiAggregates ?? []).map((aggregate: Aggregation) => ({
       ...aggregate,
       label: t(`common.facets.values.${field.key}.${sanitize(aggregate.key)}`, {
-        defaultValue: lazyTranslate(aggregate.key),
+        defaultValue: aggregate.label ?? lazyTranslate(aggregate.key),
       }),
     })) as MultiSelectAggregation[];
     return multiAggregates.sort(sortAggregates(defaultItems));
-  }, [apiAggregates, defaultItems]);
+  }, [apiAggregates, defaultItems, t]);
 
   const [items, setItems] = useState<MultiSelectAggregation[]>(aggregates);
   const [selectedItems, setSelectedItems] = useState<string[]>(defaultItems);
@@ -240,6 +240,18 @@ export function MultiSelectFacet({ field, maxVisibleItems = 5 }: MultiFacetProps
       setVisibleItemsCount(getVisibleItemsCount((apiAggregates ?? []).length, maxVisibleItems));
     }
   }, [isLoading, apiAggregates]);
+
+  /**
+   * Refresh the labels of the shown items (e.g. language switch), keeping the search and the order
+   */
+  useEffect(() => {
+    setItems(current => {
+      const labelOf = (key?: string) => aggregates.find(aggregate => aggregate.key === key)?.label;
+      // Same array when no label changed, so the effect cannot loop
+      if (current.every(item => (labelOf(item.key) ?? item.label) === item.label)) return current;
+      return current.map(item => ({ ...item, label: labelOf(item.key) ?? item.label }));
+    });
+  }, [aggregates]);
 
   /**
    * Search value

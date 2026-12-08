@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 
 import type { CaseEntity, GermlineCNVOccurrence } from '@/api/api';
+import BadgeListCell from '@/components/base/data-table/cells/badge-list-cell';
+import ClassificationCell from '@/components/base/data-table/cells/classification-cell';
 import GnomadCell from '@/components/base/data-table/cells/gnomad-cell';
 import NumberCell from '@/components/base/data-table/cells/number-cell';
 import NumberListCell from '@/components/base/data-table/cells/number-list-cell';
@@ -9,17 +11,25 @@ import { createAppColumnHelper } from '@/components/base/data-table/data-table';
 import { createColumnSettings, type TableColumnDef } from '@/components/base/data-table/data-table';
 import TooltipHeader from '@/components/base/data-table/headers/table-tooltip-header';
 import { thousandNumberFormat, toKiloBases } from '@/components/lib/number-format';
+import { occurrencesApi } from '@/utils/api';
 
+import type { FetchCNVGenesOverlap } from '../../modals/overlapping-gene-dialog';
+import CNVProfileLinkCell from '../../table/cells/cnv-profile-link-cell';
 import OccurrenceFlagCell from '../../table/cells/occurrence-flag-cell';
 import OccurrenceNoteCell from '../../table/cells/occurrence-note-cell';
+import OverlappingGeneLinkCell from '../../table/cells/overlapping-gene-link-cell';
 
 import ClingenCell from './cells/clingen-cell';
 import CNVIGVCell from './cells/cnv-igv-cell';
 import CNVNameCell from './cells/cnv-name-cell';
-import CNVProfileLinkCell from './cells/cnv-profile-link-cell';
-import OverlappingGeneLinkCell from './cells/overlapping-gene-link-cell';
+import ExomiserMoiCell from './cells/exomiser-moi-cell';
+import ParentalOriginCell from './cells/parental-origin-cell';
+import TransmissionModeCell from './cells/transmission-mode-cell';
 
 const columnHelper = createAppColumnHelper<GermlineCNVOccurrence>();
+
+const fetchGermlineCNVGenesOverlap: FetchCNVGenesOverlap = ({ tenant, caseId, seqId, taskId, cnvId }) =>
+  occurrencesApi.listGermlineCNVGenesOverlap(tenant, caseId, seqId, taskId, cnvId).then(response => response.data);
 
 type GermlineCNVOccurrenceTableSettingsProps = {
   caseEntity?: CaseEntity;
@@ -65,7 +75,13 @@ function getGermlineCNVOccurrenceColumns({ t, caseEntity }: GermlineCNVOccurrenc
     // Genes
     columnHelper.accessor(row => row.symbol, {
       id: 'symbol',
-      cell: info => <CNVProfileLinkCell occurrence={info.row.original} values={info.getValue()} />,
+      cell: info => (
+        <CNVProfileLinkCell
+          occurrence={info.row.original}
+          fetchGenesOverlap={fetchGermlineCNVGenesOverlap}
+          values={info.getValue()}
+        />
+      ),
       header: () => (
         <TooltipHeader tooltip={t('variant.headers.symbol_tooltip')}>{t('variant.headers.symbols')}</TooltipHeader>
       ),
@@ -76,7 +92,13 @@ function getGermlineCNVOccurrenceColumns({ t, caseEntity }: GermlineCNVOccurrenc
     // Cytoband
     columnHelper.accessor(row => row.cytoband, {
       id: 'cytoband',
-      cell: info => <CNVProfileLinkCell occurrence={info.row.original} values={info.getValue()} />,
+      cell: info => (
+        <CNVProfileLinkCell
+          occurrence={info.row.original}
+          fetchGenesOverlap={fetchGermlineCNVGenesOverlap}
+          values={info.getValue()}
+        />
+      ),
       header: t('variant.headers.cytoband'),
       size: 124,
       minSize: 40,
@@ -109,6 +131,110 @@ function getGermlineCNVOccurrenceColumns({ t, caseEntity }: GermlineCNVOccurrenc
       cell: info => <ClingenCell occurrence={info.getValue()} />,
       header: t('variant.headers.clingen'),
       size: 124,
+      minSize: 40,
+      enableSorting: false,
+    }),
+    // Exo.
+    columnHelper.accessor(row => row.exomiser_gene_combined_score, {
+      id: 'exomiser_gene_combined_score',
+      cell: info => <NumberCell value={info.getValue()} fractionDigits={3} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_gene_combined_score_tooltip')}>
+          {t('variant.headers.exomiser_gene_combined_score')}
+        </TooltipHeader>
+      ),
+      size: 96,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // ACMG Exo.
+    columnHelper.accessor(row => row.exomiser_acmg_classification, {
+      id: 'exomiser_acmg_classification',
+      cell: info => <ClassificationCell codes={info.getValue() ? [info.getValue()] : undefined} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_acmg_classification_tooltip')}>
+          {t('variant.headers.exomiser_acmg_classification')}
+        </TooltipHeader>
+      ),
+      size: 124,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // Exo. V
+    columnHelper.accessor(row => row.exomiser_variant_score, {
+      id: 'exomiser_variant_score',
+      cell: info => <NumberCell value={info.getValue()} fractionDigits={3} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_variant_score_tooltip')}>
+          {t('variant.headers.exomiser_variant_score')}
+        </TooltipHeader>
+      ),
+      size: 96,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // Exo. M
+    columnHelper.accessor(row => row.exomiser_moi, {
+      id: 'exomiser_moi',
+      cell: info => <ExomiserMoiCell value={info.getValue()} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_moi_tooltip')}>
+          {t('variant.headers.exomiser_moi')}
+        </TooltipHeader>
+      ),
+      size: 96,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // Exo. R
+    columnHelper.accessor(row => row.exomiser_rank, {
+      id: 'exomiser_rank',
+      cell: info => <NumberCell value={info.getValue()} fractionDigits={0} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_rank_tooltip')}>
+          {t('variant.headers.exomiser_rank')}
+        </TooltipHeader>
+      ),
+      size: 96,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // ACMG Exo. Crit.
+    columnHelper.accessor(row => row.exomiser_acmg_evidence, {
+      id: 'exomiser_acmg_evidence',
+      cell: info => <BadgeListCell badges={info.getValue()} variant="outline" />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.exomiser_acmg_evidence_tooltip')}>
+          {t('variant.headers.exomiser_acmg_evidence')}
+        </TooltipHeader>
+      ),
+      size: 148,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    // Trans.
+    columnHelper.accessor(row => row.transmission_mode, {
+      id: 'transmission_mode',
+      cell: info => <TransmissionModeCell value={info.getValue()} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.transmission_mode_tooltip')}>
+          {t('variant.headers.transmission_mode')}
+        </TooltipHeader>
+      ),
+      size: 96,
+      minSize: 40,
+      enableSorting: false,
+    }),
+    // Parental Origin
+    columnHelper.accessor(row => row.parental_origin, {
+      id: 'parental_origin',
+      cell: info => <ParentalOriginCell value={info.getValue()} />,
+      header: () => (
+        <TooltipHeader tooltip={t('variant.headers.parental_origin_tooltip')}>
+          {t('variant.headers.parental_origin')}
+        </TooltipHeader>
+      ),
+      size: 148,
       minSize: 40,
       enableSorting: false,
     }),
@@ -224,7 +350,7 @@ function getGermlineCNVOccurrenceColumns({ t, caseEntity }: GermlineCNVOccurrenc
     columnHelper.accessor(row => row.nb_genes, {
       id: 'nb_genes',
       cell: info => (
-        <OverlappingGeneLinkCell occurrence={info.row.original}>
+        <OverlappingGeneLinkCell occurrence={info.row.original} fetchGenesOverlap={fetchGermlineCNVGenesOverlap}>
           {info.getValue() ? <>{thousandNumberFormat(info.getValue())}</> : undefined}
         </OverlappingGeneLinkCell>
       ),
@@ -285,7 +411,79 @@ function getGermlineCNVOccurrenceColumns({ t, caseEntity }: GermlineCNVOccurrenc
       minSize: 40,
       enableSorting: false,
     }),
+    ...getParentColumns('mother', t),
+    ...getParentColumns('father', t),
   ] as TableColumnDef<GermlineCNVOccurrence, any>[];
+}
+
+function getParentColumns(parent: 'mother' | 'father', t: TFunction<string, undefined>) {
+  const header = (field: string) => () => (
+    <TooltipHeader tooltip={t(`variant.headers.${parent}_${field}_tooltip`)}>
+      {t(`variant.headers.${parent}_${field}`)}
+    </TooltipHeader>
+  );
+
+  return [
+    columnHelper.accessor(row => row[`${parent}_calls`], {
+      id: `${parent}_calls`,
+      cell: info => <NumberListCell values={info.getValue()} fractionDigits={0} />,
+      header: header('calls'),
+      size: 124,
+      minSize: 40,
+      enableSorting: false,
+    }),
+    columnHelper.accessor(row => row[`${parent}_cn`], {
+      id: `${parent}_cn`,
+      cell: info => <NumberCell value={info.getValue()} fractionDigits={0} />,
+      header: header('cn'),
+      size: 96,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    columnHelper.accessor(row => row[`${parent}_bc`], {
+      id: `${parent}_bc`,
+      cell: info => <NumberCell value={info.getValue()} fractionDigits={0} />,
+      header: header('bc'),
+      size: 124,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    columnHelper.accessor(row => row[`${parent}_pe`], {
+      id: `${parent}_pe`,
+      cell: info => <NumberListCell values={info.getValue()} fractionDigits={0} />,
+      header: header('pe'),
+      size: 124,
+      minSize: 40,
+      enableSorting: false,
+    }),
+    columnHelper.accessor(row => row[`${parent}_sm`], {
+      id: `${parent}_sm`,
+      cell: info => <NumberCell value={info.getValue()} />,
+      header: header('sm'),
+      size: 124,
+      minSize: 40,
+      enableSorting: true,
+    }),
+    columnHelper.accessor(row => row[`${parent}_name`], {
+      id: `${parent}_name`,
+      cell: info => <TextCell>{info.getValue()}</TextCell>,
+      header: header('name'),
+      size: 148,
+      minSize: 40,
+      enableSorting: false,
+    }),
+  ];
+}
+
+const PARENT_FIELDS = ['calls', 'cn', 'bc', 'pe', 'sm', 'name'] as const;
+
+function getParentSettings(parent: 'mother' | 'father') {
+  return PARENT_FIELDS.map(field => ({
+    id: `${parent}_${field}`,
+    visible: false,
+    label: `variant.headers.${parent}_${field}`,
+    additionalFields: [`${parent}_${field}`],
+  }));
 }
 
 const defaultGermlineCNVSettings = createColumnSettings([
@@ -325,6 +523,54 @@ const defaultGermlineCNVSettings = createColumnSettings([
     id: 'clingen',
     visible: true,
     label: 'variant.headers.clingen',
+  },
+  {
+    id: 'exomiser_gene_combined_score',
+    visible: true,
+    label: 'variant.headers.exomiser_gene_combined_score',
+    additionalFields: ['exomiser_gene_combined_score'],
+  },
+  {
+    id: 'exomiser_acmg_classification',
+    visible: true,
+    label: 'variant.headers.exomiser_acmg_classification',
+    additionalFields: ['exomiser_acmg_classification'],
+  },
+  {
+    id: 'exomiser_variant_score',
+    visible: false,
+    label: 'variant.headers.exomiser_variant_score',
+    additionalFields: ['exomiser_variant_score'],
+  },
+  {
+    id: 'exomiser_moi',
+    visible: false,
+    label: 'variant.headers.exomiser_moi',
+    additionalFields: ['exomiser_moi'],
+  },
+  {
+    id: 'exomiser_rank',
+    visible: false,
+    label: 'variant.headers.exomiser_rank',
+    additionalFields: ['exomiser_rank'],
+  },
+  {
+    id: 'exomiser_acmg_evidence',
+    visible: false,
+    label: 'variant.headers.exomiser_acmg_evidence',
+    additionalFields: ['exomiser_acmg_evidence'],
+  },
+  {
+    id: 'transmission_mode',
+    visible: false,
+    label: 'variant.headers.transmission_mode',
+    additionalFields: ['transmission_mode'],
+  },
+  {
+    id: 'parental_origin',
+    visible: false,
+    label: 'variant.headers.parental_origin',
+    additionalFields: ['parental_origin'],
   },
   {
     id: 'chromosome',
@@ -414,6 +660,8 @@ const defaultGermlineCNVSettings = createColumnSettings([
     label: 'variant.headers.pe',
     additionalFields: ['pe'],
   },
+  ...getParentSettings('mother'),
+  ...getParentSettings('father'),
 ]);
 
 export { getGermlineCNVOccurrenceColumns, defaultGermlineCNVSettings };

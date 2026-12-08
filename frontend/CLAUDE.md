@@ -13,7 +13,8 @@ Node.js `>=26.12.1` required (October 2026 security release; React Router 8 alon
 ```bash
 # From frontend/
 npm install             # Install all workspace dependencies (see warning below)
-npm test                # Run Vitest unit tests
+npm test                # Every Vitest test (unit, stories, browser), Chromium in Docker; report in ../test-results/vitest/
+npm run test:unit       # Unit tests only, in Node, without Docker
 npm run lint            # ESLint check
 npm run lint:fix        # ESLint auto-fix
 
@@ -41,7 +42,7 @@ npm run storybook:radiant
 To run a single test file:
 ```bash
 # From frontend/
-npx vitest run path/to/file.test.ts
+npm test -- <file name part>
 ```
 
 ## Architecture
@@ -126,6 +127,8 @@ const { t } = useI18n();
 ```
 
 Use `<Trans>` component for translations containing React elements (links, badges, etc.).
+
+A new value-set code comes with its English and French translations, in the same PR as its migration: value sets are labelled from their code.
 
 ### shadcn Components
 

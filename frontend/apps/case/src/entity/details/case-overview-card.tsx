@@ -12,7 +12,7 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
 
   return (
     <Card id="case-overview-card" data-cy="case-overview-card" {...props}>
-      <CardHeader bordered>
+      <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.details.case_overview')}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -27,7 +27,7 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
 
               {data.case_type && (
                 <InformationField label={t('case_entity.details.case_type')}>
-                  <AnalysisTypeCodeBadge code={data.case_type as AnalysisTypeCode} iconOnly />
+                  <AnalysisTypeCodeBadge code={data.case_type as AnalysisTypeCode} />
                 </InformationField>
               )}
 
@@ -49,9 +49,9 @@ function CaseOverviewCard({ data, ...props }: { data: CaseEntity } & ComponentPr
                 </InformationField>
               )}
 
-              {data.case_category_name && (
+              {data.case_category_code && (
                 <InformationField label={t('case_entity.details.pre_postnatal')}>
-                  {data.case_category_name}
+                  {t(`common.case_category.${data.case_category_code}`, data.case_category_code)}
                 </InformationField>
               )}
 

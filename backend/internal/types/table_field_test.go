@@ -110,3 +110,40 @@ func Test_FindSortedFields_Filter_out_Field_With_Bad_Order(t *testing.T) {
 	result := findSortedFields(fields, sorted, defaultSorted, GermlineSNVLocusIdField)
 	assert.Equal(t, result, expected)
 }
+
+func Test_FieldSelectSQL_Selects_The_Column_As_The_Alias(t *testing.T) {
+	t.Parallel()
+	f := Field{Name: "code", Alias: "panel_code", Table: PanelTable}
+	assert.Equal(t, f.SelectSQL(ContextWithLocale(context.Background(), LocaleFr)), "panel.code as panel_code")
+}
+
+func Test_FieldSelectSQL_Localized_Selects_The_Name_In_The_Request_Language(t *testing.T) {
+	t.Parallel()
+	f := Field{Name: "name_en", Alias: "panel_name", Table: PanelTable, Localized: true}
+	assert.Equal(t, f.SelectSQL(ContextWithLocale(context.Background(), LocaleFr)), "COALESCE(NULLIF(panel.name_fr, ''), panel.name_en) as panel_name")
+}
+
+func Test_FieldBucketSQL_Writes_A_Case_On_Each_Bucket(t *testing.T) {
+	t.Parallel()
+	sql, args := copiesField.BucketSQL()
+	assert.Equal(t, sql, "CASE WHEN c.cn = ? THEN ? WHEN c.cn BETWEEN ? AND ? THEN ? WHEN c.cn >= ? THEN ? ELSE CAST(c.cn AS VARCHAR) END")
+	assert.Equal(t, args, []interface{}{0, "0", 3, 4, "3-4", 9, "9+"})
+}
+
+func Test_CNVCopyNumberBuckets_Are_Ordered_Without_Overlap(t *testing.T) {
+	t.Parallel()
+	for _, f := range []Field{GermlineCNVCNField, SomaticCNVCNField} {
+		buckets := f.buckets()
+		for i, b := range buckets[:len(buckets)-1] {
+			next := buckets[i+1]
+			if b.Max == nil {
+				t.Errorf("%s bucket %q: Max = nil; want the bound before %q", f.Table.Name, b.Label, next.Label)
+			} else if next.Min != *b.Max+1 {
+				t.Errorf("%s bucket %q after %q: Min = %d; want %d", f.Table.Name, next.Label, b.Label, next.Min, *b.Max+1)
+			}
+		}
+		if last := buckets[len(buckets)-1]; last.Max != nil {
+			t.Errorf("%s last bucket %q: Max = %d; want nil", f.Table.Name, last.Label, *last.Max)
+		}
+	}
+}

@@ -1,6 +1,6 @@
 /// <reference types="cypress"/>
 import { CommonSelectors } from '../shared/Selectors';
-import { hasVisibleText } from '../shared/Utils';
+import { hasVisibleText, stringToRegExp } from '../shared/Utils';
 import { getColumnName, getColumnPosition, getTableResultsCount, shouldHaveTableResultsCount } from '../shared/Utils';
 
 const selectors = {
@@ -15,253 +15,301 @@ const tableColumns = [
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'igv',
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'genes',
     name: 'Genes',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 2,
-    tooltip: 'List of genes overlapped by CNV',
   },
   {
     id: 'cytoband',
     name: 'Cytoband',
     apiField: 'cytoband',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'nb_snv',
     name: '# SNVs',
     apiField: 'nb_snv',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 4,
-    tooltip: 'Number of SNVs included in the CNV',
   },
   {
     id: 'cnv_variant',
     name: 'Variant',
     apiField: 'name',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'clingen',
     name: 'ClinGen',
     apiField: null,
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 6,
-    tooltip: null,
+  },
+  {
+    id: 'exomiser',
+    name: 'Exo.',
+    apiField: 'exomiser_gene_combined_score',
+    isVisibleByDefault: true,
+    position: 7,
+  },
+  {
+    id: 'acmg_exomiser',
+    name: 'ACMG Exo.',
+    apiField: 'exomiser_acmg_classification',
+    isVisibleByDefault: true,
+    position: 8,
+  },
+  {
+    id: 'exomiser_variant_score',
+    name: 'Exo. V',
+    apiField: 'exomiser_variant_score',
+    isVisibleByDefault: false,
+    position: 9,
+  },
+  {
+    id: 'exomiser_moi',
+    name: 'Exo. M',
+    apiField: 'exomiser_moi',
+    isVisibleByDefault: false,
+    position: 10,
+  },
+  {
+    id: 'exomiser_rank',
+    name: 'Exo. R',
+    apiField: 'exomiser_rank',
+    isVisibleByDefault: false,
+    position: 11,
+  },
+  {
+    id: 'exomiser_acmg_evidence',
+    name: 'ACMG Exo. Crit.',
+    apiField: 'exomiser_acmg_evidence',
+    isVisibleByDefault: false,
+    position: 12,
+  },
+  {
+    id: 'transmission_mode',
+    name: 'Trans.',
+    apiField: 'transmission_mode',
+    isVisibleByDefault: false,
+    position: 13,
+  },
+  {
+    id: 'parental_origin',
+    name: 'Parental Origin',
+    apiField: 'parental_origin',
+    isVisibleByDefault: false,
+    position: 14,
   },
   {
     id: 'chromosome',
     name: 'Chr',
     apiField: 'chromosome',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
-    position: 7,
-    tooltip: 'Chromosome',
+    position: 15,
   },
   {
     id: 'start',
     name: 'Start',
     apiField: 'start',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 8,
-    tooltip: null,
+    position: 16,
   },
   {
     id: 'end',
     name: 'End',
     apiField: 'end',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 9,
-    tooltip: null,
+    position: 17,
   },
   {
     id: 'type',
     name: 'Type',
     apiField: 'type',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 10,
-    tooltip: null,
+    position: 18,
   },
   {
     id: 'length',
     name: 'Length',
     apiField: 'length',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 11,
-    tooltip: 'CNV bases length',
+    position: 19,
   },
   {
     id: 'cn',
     name: 'CN',
     apiField: 'cn',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 12,
-    tooltip: 'Estimated copy number',
+    position: 20,
   },
   {
     id: 'gnomad_sf',
     name: 'gnomAD SF',
     apiField: 'gnomad_sf',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 13,
-    tooltip: 'gnomAD 4.1.0 (Site Frequency)',
+    position: 21,
   },
   {
     id: 'gnomad_af',
     name: 'gnomAD AF',
     apiField: 'gnomad_af',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 14,
-    tooltip: 'gnomAD 4.1.0 (Allele Frequency)',
+    position: 22,
   },
   {
     id: 'gnomad_ac',
     name: 'gnomAD AC',
     apiField: 'gnomad_ac',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 15,
-    tooltip: 'gnomAD 4.1.0 (Allele Count)',
+    position: 23,
   },
   {
     id: 'gnomad_sc',
     name: 'gnomAD SC',
     apiField: 'gnomad_sc',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 16,
-    tooltip: 'gnomAD 4.1.0 (Site Count)',
+    position: 24,
   },
   {
     id: 'nb_genes',
     name: '# Genes',
     apiField: 'nb_genes',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 17,
-    tooltip: 'Number of genes overlapped by CNV',
+    position: 25,
   },
   {
     id: 'gt',
     name: 'GT',
     apiField: 'gt',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
-    position: 18,
-    tooltip: 'Genotype',
+    position: 26,
   },
   {
     id: 'filter',
     name: 'Filter',
     apiField: 'filter',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
-    position: 19,
-    tooltip: null,
+    position: 27,
   },
   {
     id: 'quality',
     name: 'Qual.',
     apiField: 'quality',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
-    position: 20,
-    tooltip: 'CNV Quality',
+    position: 28,
   },
   {
     id: 'bc',
     name: 'BC',
     apiField: 'bc',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
-    position: 21,
-    tooltip: 'Number of bins in the region',
+    position: 29,
   },
   {
     id: 'pe',
     name: 'PE',
     apiField: 'pe',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
-    position: 22,
-    tooltip: 'Number of improperly paired end reads at start and stop breakpoints',
+    position: 30,
+  },
+  {
+    id: 'mother_calls',
+    name: 'Mother GT',
+    apiField: 'mother_calls',
+    isVisibleByDefault: false,
+    position: 31,
+  },
+  {
+    id: 'mother_cn',
+    name: 'Mother CN',
+    apiField: 'mother_cn',
+    isVisibleByDefault: false,
+    position: 32,
+  },
+  {
+    id: 'mother_bc',
+    name: 'Mother BC',
+    apiField: 'mother_bc',
+    isVisibleByDefault: false,
+    position: 33,
+  },
+  {
+    id: 'mother_pe',
+    name: 'Mother PE',
+    apiField: 'mother_pe',
+    isVisibleByDefault: false,
+    position: 34,
+  },
+  {
+    id: 'mother_sm',
+    name: 'Mother SM',
+    apiField: 'mother_sm',
+    isVisibleByDefault: false,
+    position: 35,
+  },
+  {
+    id: 'mother_name',
+    name: 'Mother ID',
+    apiField: 'mother_name',
+    isVisibleByDefault: false,
+    position: 36,
+  },
+  {
+    id: 'father_calls',
+    name: 'Father GT',
+    apiField: 'father_calls',
+    isVisibleByDefault: false,
+    position: 37,
+  },
+  {
+    id: 'father_cn',
+    name: 'Father CN',
+    apiField: 'father_cn',
+    isVisibleByDefault: false,
+    position: 38,
+  },
+  {
+    id: 'father_bc',
+    name: 'Father BC',
+    apiField: 'father_bc',
+    isVisibleByDefault: false,
+    position: 39,
+  },
+  {
+    id: 'father_pe',
+    name: 'Father PE',
+    apiField: 'father_pe',
+    isVisibleByDefault: false,
+    position: 40,
+  },
+  {
+    id: 'father_sm',
+    name: 'Father SM',
+    apiField: 'father_sm',
+    isVisibleByDefault: false,
+    position: 41,
+  },
+  {
+    id: 'father_name',
+    name: 'Father ID',
+    apiField: 'father_name',
+    isVisibleByDefault: false,
+    position: 42,
   },
 ];
 
@@ -353,7 +401,7 @@ export const CaseEntity_Variants_CNV_Table = {
     showAllColumns() {
       tableColumns.forEach(column => {
         if (!column.isVisibleByDefault) {
-          cy.showColumn(column.name);
+          cy.showColumn(stringToRegExp(column.name, true /*exact*/));
         }
       });
     },
@@ -362,7 +410,7 @@ export const CaseEntity_Variants_CNV_Table = {
      * @param columnID The ID of the column to show.
      */
     showColumn(columnID: string) {
-      cy.showColumn(getColumnName(tableColumns, columnID));
+      cy.showColumn(stringToRegExp(getColumnName(tableColumns, columnID), true /*exact*/));
     },
     /**
      * Unpins a specific column in the table.
@@ -374,20 +422,6 @@ export const CaseEntity_Variants_CNV_Table = {
           cy.unpinColumn(position);
         })
       );
-    },
-    /**
-     * Shrink all columns in the table.
-     */
-    shrinkAllColumns() {
-      tableColumns.forEach(column => {
-        getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-          if (position !== -1) {
-            cy.get(CommonSelectors.tableHeadCell()).eq(position).invoke('css', 'width', '1px');
-          } else {
-            cy.handleColumnNotFound(column.id);
-          }
-        });
-      });
     },
     /**
      * Sorts a column, optionally using an intercept.
@@ -467,7 +501,7 @@ export const CaseEntity_Variants_CNV_Table = {
     shouldHaveSelectedQueryPill(dataCNV: any, columnID: string) {
       switch (columnID) {
         case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataCNV[columnID].toLowerCase()]);
+          cy.validatePillSelectedQuery('Gene Symbol', [dataCNV[columnID]]);
           break;
         default:
           cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataCNV[columnID]]);
@@ -480,37 +514,6 @@ export const CaseEntity_Variants_CNV_Table = {
      */
     shouldHaveTitle(dataCase: any) {
       cy.get(CommonSelectors.title).contains(`Case ${dataCase.case}`).should('exist');
-    },
-    /**
-     * Validates the default visibility of each column.
-     */
-    shouldMatchDefaultColumnVisibility() {
-      tableColumns.forEach(column => {
-        const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHead()).find(column.name).should(expectedExist);
-        } else {
-          cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-        }
-      });
-    },
-    /**
-     * Validates the default pin state of each column.
-     */
-    shouldMatchDefaultPinnedColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell())
-                .eq(position)
-                .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
     },
     /**
      * Checks that a specific column is not displayed.
@@ -609,20 +612,6 @@ export const CaseEntity_Variants_CNV_Table = {
       cy.wait('@sortRequest');
     },
     /**
-     * Validates that all columns are displayed in the correct order in the table.
-     */
-    shouldShowAllColumns() {
-      tableColumns.forEach(column => {
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHeadCell()).eq(column.position).find(column.name).should('exist');
-        } else {
-          cy.get(CommonSelectors.tableHeadCell())
-            .eq(column.position)
-            .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-        }
-      });
-    },
-    /**
      * Validates the content of a specific column in the table for a given cnv.
      * @param columnID The ID of the column to validate.
      * @param dataCNV The cnv object containing the expected values.
@@ -645,55 +634,6 @@ export const CaseEntity_Variants_CNV_Table = {
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates the tooltips on columns.
-     */
-    shouldShowColumnTooltips() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              CaseEntity_Variants_CNV_Table.actions.shrinkAllColumns();
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldHaveTooltip(column);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that pinnable columns are correctly marked as pinnable.
-     */
-    shouldShowPinnableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinnable(column.isPinnable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that sortable columns are correctly marked as sortable.
-     */
-    shouldShowSortableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBeSortable(column.isSortable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

@@ -314,6 +314,19 @@ func caseMemberLabels(t *testing.T, body []byte) string {
 	return string(members)
 }
 
+// caseCatalogNames keeps only the analysis catalog and panel names, so the assertions stay on them.
+func caseCatalogNames(t *testing.T, body []byte) string {
+	t.Helper()
+	var entity struct {
+		AnalysisCatalogName string `json:"analysis_catalog_name"`
+		PanelName           string `json:"panel_name"`
+	}
+	require.NoError(t, json.Unmarshal(body, &entity))
+	names, err := json.Marshal(entity)
+	require.NoError(t, err)
+	return string(names)
+}
+
 func Test_CaseEntityHandler_French_LabelsInFrenchWithEnglishFallback(t *testing.T) {
 	testutils.RunTest(t, testutils.Need{Starrocks: "simple", Postgres: testutils.ReadPostgres}, func(t *testing.T, env *testutils.Env) {
 		w := getCaseEntityIntegration(t, env, false, "74", "fr")
@@ -342,6 +355,14 @@ func Test_CaseEntityHandler_French_LabelsInFrenchWithEnglishFallback(t *testing.
 				]
 			}
 		]`, caseMemberLabels(t, w.Body.Bytes()))
+
+		withFrench := getCaseEntityIntegration(t, env, false, "1", "fr")
+		require.Equal(t, http.StatusOK, withFrench.Code)
+		assert.JSONEq(t, `{"analysis_catalog_name":"Analyse du génome entier", "panel_name":"Épilepsie"}`, caseCatalogNames(t, withFrench.Body.Bytes()))
+		withoutFrench := getCaseEntityIntegration(t, env, false, "3", "fr")
+		require.Equal(t, http.StatusOK, withoutFrench.Code)
+		assert.JSONEq(t, `{"analysis_catalog_name":"Intellectual Deficiency and Global Developmental Delay", "panel_name":"Heart diseases"}`,
+			caseCatalogNames(t, withoutFrench.Body.Bytes()))
 	})
 }
 
@@ -647,12 +668,38 @@ func Test_CaseEntityDocumentsFiltersHandler(t *testing.T) {
 		], 
 		"relationship_to_proband_code":[
 			{"key":"brother", "label":"Brother"},
+			{"key":"child", "label":"Child"},
+			{"key":"dauc", "label":"Daughter"},
 			{"key":"father", "label":"Father"},
 			{"key":"fetus", "label":"Fetus"},
+			{"key":"ftwinbro", "label":"Fraternal Twin Brother"},
+			{"key":"ftwinsis", "label":"Fraternal Twin Sister"},
+			{"key":"grnddau", "label":"Granddaughter"},
+			{"key":"grndson", "label":"Grandson"},
+			{"key":"hbro", "label":"Half-Brother"},
+			{"key":"hsis", "label":"Half-Sister"},
+			{"key":"itwinbro", "label":"Identical Twin Brother"},
+			{"key":"itwinsis", "label":"Identical Twin Sister"},
+			{"key":"matmem", "label":"Maternal Family Member"},
+			{"key":"maunt", "label":"Maternal Aunt"},
+			{"key":"mcousn", "label":"Maternal Cousin"},
+			{"key":"mgrfth", "label":"Maternal Grandfather"},
+			{"key":"mgrmth", "label":"Maternal Grandmother"},
 			{"key":"mother", "label":"Mother"},
+			{"key":"muncle", "label":"Maternal Uncle"},
+			{"key":"nephew", "label":"Nephew"},
+			{"key":"niece", "label":"Niece"},
+			{"key":"other", "label":"Other"},
+			{"key":"patmem", "label":"Paternal Family Member"},
+			{"key":"paunt", "label":"Paternal Aunt"},
+			{"key":"pcousn", "label":"Paternal Cousin"},
+			{"key":"pgrfth", "label":"Paternal Grandfather"},
+			{"key":"pgrmth", "label":"Paternal Grandmother"},
 			{"key":"proband", "label":"Proband"},
-			{"key":"sibling", "label":"Sibling"}, 
-			{"key":"sister", "label":"Sister"}
+			{"key":"puncle", "label":"Paternal Uncle"},
+			{"key":"sibling", "label":"Sibling"},
+			{"key":"sister", "label":"Sister"},
+			{"key":"sonc", "label":"Son"}
 		]}`
 	assertCaseEntityDocumentsFiltersHandler(t, "simple", 21, expected)
 }

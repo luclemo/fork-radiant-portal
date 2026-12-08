@@ -9,7 +9,9 @@ import {
 
 // TODO: remove from radiant once each instance has its own QA environment, the panel facet is qlin only
 const panelAggregation = {
-  items: [{ key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE }],
+  items: [
+    { key: 'tenant_gene_panel', translation_key: 'tenant_gene_panel', type: FilterTypes.MULTIPLE, panelCodes: true },
+  ],
 };
 
 type SequencingType = 'wgs' | 'wxs';
@@ -40,10 +42,10 @@ const networkFrequencyFacets = (sequencingType: SequencingType, withSomatic: boo
   frequencyFacet(`germline_pf_${sequencingType}_not_affected`, sequencingType),
 ];
 
-const myOrganizationFrequencyItems = (withSomatic: boolean) => [
+const myNetworkFrequencyItems = (withSomatic: boolean) => [
   {
-    key: 'frequency_divider_my_organization',
-    translation_key: 'frequency_divider_my_organization',
+    key: 'frequency_divider_my_network',
+    translation_key: 'frequency_divider_my_network',
     type: FilterTypes.DIVIDER,
   },
   ...networkFrequencyFacets('wgs', withSomatic),
@@ -199,7 +201,7 @@ const somaticSNVAggregations = {
   },
   frequency: {
     items: [
-      ...myOrganizationFrequencyItems(true),
+      ...myNetworkFrequencyItems(true),
       {
         key: 'frequency_divider_pulic_cohorts',
         translation_key: 'frequency_divider_pulic_cohorts',
@@ -325,6 +327,184 @@ const somaticSNVAggregations = {
       },
     ],
   },
+} satisfies AggregationConfig;
+
+const cnvAggregations = {
+  panel: panelAggregation,
+  variant: {
+    items: [
+      { key: 'type', translation_key: 'type', type: FilterTypes.MULTIPLE, withDictionary: true },
+      {
+        key: 'cn',
+        translation_key: 'cn',
+        type: FilterTypes.NUMERICAL,
+        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
+      },
+      {
+        key: 'length',
+        translation_key: 'cnv_length',
+        type: FilterTypes.NUMERICAL,
+        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
+      },
+      { key: 'chromosome', translation_key: 'chromosome', type: FilterTypes.MULTIPLE, withDictionary: true },
+      {
+        key: 'start',
+        translation_key: 'cnv_start',
+        type: FilterTypes.NUMERICAL,
+        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.Between },
+      },
+      {
+        key: 'end',
+        translation_key: 'cnv_end',
+        type: FilterTypes.NUMERICAL,
+        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.LessThan },
+      },
+      {
+        key: 'nb_snv',
+        translation_key: 'nb_snv',
+        type: FilterTypes.NUMERICAL,
+        defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
+      },
+    ],
+  },
+  gene: {
+    items: [
+      { key: 'search_by_symbol', translation_key: 'search_by_symbol', type: FilterTypes.SEARCH_BY },
+      { key: 'upload_list_symbol', translation_key: 'upload_list_symbol', type: FilterTypes.UPLOAD_LIST },
+      { key: 'cytoband', translation_key: 'cytoband', type: FilterTypes.MULTIPLE },
+      { key: 'gene_divider', translation_key: 'gene_divider', type: FilterTypes.DIVIDER },
+      { key: 'hpo_gene_panel', translation_key: 'hpo_gene_panel', type: FilterTypes.MULTIPLE },
+      { key: 'orphanet_gene_panel', translation_key: 'orphanet_gene_panel', type: FilterTypes.MULTIPLE },
+      { key: 'omim_gene_panel', translation_key: 'omim_gene_panel', type: FilterTypes.MULTIPLE },
+      { key: 'ddd_gene_panel', translation_key: 'ddd_gene_panel', type: FilterTypes.MULTIPLE },
+      { key: 'cosmic_gene_panel', translation_key: 'cosmic_gene_panel', type: FilterTypes.MULTIPLE },
+    ],
+  },
+  frequency: {
+    items: [
+      {
+        key: 'frequency_divider_pulic_cohorts',
+        translation_key: 'frequency_divider_pulic_cohorts',
+        type: FilterTypes.DIVIDER,
+      },
+      {
+        key: 'gnomad_sf',
+        translation_key: 'gnomad_sf',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 100,
+          defaultOperator: RangeOperators.LessThan,
+          defaultMin: 0,
+          defaultMax: 100,
+        },
+      },
+      {
+        key: 'gnomad_sc',
+        translation_key: 'gnomad_sc',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 100,
+          defaultOperator: RangeOperators.LessThan,
+          defaultMin: 0,
+          defaultMax: 100,
+        },
+      },
+    ],
+  },
+  metric_qc: {
+    items: [
+      { key: 'filter', translation_key: 'filter', type: FilterTypes.MULTIPLE },
+      {
+        key: 'quality',
+        translation_key: 'cnv_quality',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 100,
+          defaultOperator: RangeOperators.GreaterThan,
+          defaultMin: 0,
+          defaultMax: 100,
+        },
+      },
+      {
+        key: 'pe',
+        translation_key: 'pe',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 100,
+          defaultOperator: RangeOperators.LessThan,
+          defaultMin: 0,
+          defaultMax: 100,
+        },
+      },
+      {
+        key: 'sm',
+        translation_key: 'sm',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 100,
+          defaultOperator: RangeOperators.LessThan,
+          defaultMin: 0,
+          defaultMax: 100,
+        },
+      },
+    ],
+  },
+} satisfies AggregationConfig;
+
+const germlineCnvAggregations = {
+  panel: cnvAggregations.panel,
+  variant: cnvAggregations.variant,
+  gene: cnvAggregations.gene,
+  pathogenicity: {
+    items: [
+      {
+        key: 'pathogenicity_exomiser_divider',
+        translation_key: 'pathogenicity_exomiser_divider',
+        type: FilterTypes.DIVIDER,
+      },
+      {
+        key: 'exomiser_gene_combined_score',
+        translation_key: 'cnv_exomiser_gene_combined_score',
+        type: FilterTypes.NUMERICAL,
+        defaults: {
+          min: 0,
+          max: 1,
+          defaultOperator: RangeOperators.GreaterThan,
+          defaultMin: 0,
+          defaultMax: 1,
+        },
+      },
+      {
+        key: 'exomiser_acmg_classification',
+        translation_key: 'cnv_exomiser_acmg_classification',
+        type: FilterTypes.MULTIPLE,
+      },
+      { key: 'exomiser_acmg_evidence', translation_key: 'exomiser_acmg_evidence', type: FilterTypes.MULTIPLE },
+    ],
+  },
+  frequency: cnvAggregations.frequency,
+  occurrence: {
+    items: [
+      {
+        key: 'zygosity_divider_parental_analysis',
+        translation_key: 'zygosity_divider_parental_analysis',
+        type: FilterTypes.DIVIDER,
+      },
+      { key: 'parental_origin', translation_key: 'parental_origin', type: FilterTypes.MULTIPLE },
+      {
+        key: 'transmission_mode',
+        translation_key: 'cnv_transmission_mode',
+        type: FilterTypes.MULTIPLE,
+        withDictionary: true,
+      },
+    ],
+  },
+  metric_qc: cnvAggregations.metric_qc,
 } satisfies AggregationConfig;
 
 export const radiantConfig = {
@@ -507,7 +687,7 @@ export const radiantConfig = {
       },
       frequency: {
         items: [
-          ...myOrganizationFrequencyItems(false),
+          ...myNetworkFrequencyItems(false),
           {
             key: 'frequency_divider_pulic_cohorts',
             translation_key: 'frequency_divider_pulic_cohorts',
@@ -642,132 +822,7 @@ export const radiantConfig = {
   germline_cnv_occurrence: {
     app_id: ApplicationId.germline_cnv_occurrence,
     saved_filter_type: SavedFilterType.GERMLINE_CNV_OCCURRENCE,
-    aggregations: {
-      panel: panelAggregation,
-      variant: {
-        items: [
-          { key: 'type', translation_key: 'type', type: FilterTypes.MULTIPLE, withDictionary: true },
-          {
-            key: 'cn',
-            translation_key: 'cn',
-            type: FilterTypes.NUMERICAL,
-            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
-          },
-          {
-            key: 'length',
-            translation_key: 'cnv_length',
-            type: FilterTypes.NUMERICAL,
-            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
-          },
-          { key: 'chromosome', translation_key: 'chromosome', type: FilterTypes.MULTIPLE, withDictionary: true },
-          {
-            key: 'start',
-            translation_key: 'cnv_start',
-            type: FilterTypes.NUMERICAL,
-            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.Between },
-          },
-          {
-            key: 'end',
-            translation_key: 'cnv_end',
-            type: FilterTypes.NUMERICAL,
-            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.LessThan },
-          },
-          {
-            key: 'nb_snv',
-            translation_key: 'nb_snv',
-            type: FilterTypes.NUMERICAL,
-            defaults: { min: 0, max: 100, defaultOperator: RangeOperators.GreaterThan },
-          },
-        ],
-      },
-      gene: {
-        items: [
-          { key: 'search_by_symbol', translation_key: 'search_by_symbol', type: FilterTypes.SEARCH_BY },
-          { key: 'upload_list_symbol', translation_key: 'upload_list_symbol', type: FilterTypes.UPLOAD_LIST },
-          { key: 'cytoband', translation_key: 'cytoband', type: FilterTypes.MULTIPLE },
-          { key: 'gene_divider', translation_key: 'gene_divider', type: FilterTypes.DIVIDER },
-          { key: 'hpo_gene_panel', translation_key: 'hpo_gene_panel', type: FilterTypes.MULTIPLE },
-          { key: 'orphanet_gene_panel', translation_key: 'orphanet_gene_panel', type: FilterTypes.MULTIPLE },
-          { key: 'omim_gene_panel', translation_key: 'omim_gene_panel', type: FilterTypes.MULTIPLE },
-          { key: 'ddd_gene_panel', translation_key: 'ddd_gene_panel', type: FilterTypes.MULTIPLE },
-          { key: 'cosmic_gene_panel', translation_key: 'cosmic_gene_panel', type: FilterTypes.MULTIPLE },
-        ],
-      },
-      frequency: {
-        items: [
-          {
-            key: 'frequency_divider_pulic_cohorts',
-            translation_key: 'frequency_divider_pulic_cohorts',
-            type: FilterTypes.DIVIDER,
-          },
-          {
-            key: 'gnomad_sf',
-            translation_key: 'gnomad_sf',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-          {
-            key: 'gnomad_sc',
-            translation_key: 'gnomad_sc',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-        ],
-      },
-      metric_qc: {
-        items: [
-          { key: 'filter', translation_key: 'filter', type: FilterTypes.MULTIPLE },
-          {
-            key: 'quality',
-            translation_key: 'cnv_quality',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.GreaterThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-          {
-            key: 'pe',
-            translation_key: 'pe',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-          {
-            key: 'sm',
-            translation_key: 'sm',
-            type: FilterTypes.NUMERICAL,
-            defaults: {
-              min: 0,
-              max: 100,
-              defaultOperator: RangeOperators.LessThan,
-              defaultMin: 0,
-              defaultMax: 100,
-            },
-          },
-        ],
-      },
-    },
+    aggregations: germlineCnvAggregations,
   },
   somatic_snv_tn_occurrence: {
     app_id: ApplicationId.somatic_snv_tn_occurrence,
@@ -809,7 +864,7 @@ export const radiantConfig = {
   },
   somatic_cnv_to_occurrence: {
     app_id: ApplicationId.somatic_cnv_to_occurrence,
-    aggregations: {},
+    aggregations: cnvAggregations,
     saved_filter_type: SavedFilterType.SOMATIC_CNV_OCCURRENCE,
   },
 } satisfies PortalConfig;

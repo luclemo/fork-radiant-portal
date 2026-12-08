@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import useSWR from 'swr';
 
-import type { SearchCriterion, VariantCasesFilters } from '@/api/index';
+import type { FiltersValue, SearchCriterion, VariantCasesFilters } from '@/api/index';
 import type { IFilterButton } from '@/components/base/buttons/filter-button';
 import DataTableFilters, {
   getSortedCriterias,
@@ -9,8 +10,10 @@ import DataTableFilters, {
   sortOptions,
 } from '@/components/base/data-table/filters/data-table-filters';
 import getItemTransmissionMode from '@/components/base/data-table/filters/options/option-transmission-mode';
+import getValueSetOptions from '@/components/base/data-table/filters/options/option-value-set';
 import getItemZygosity from '@/components/base/data-table/filters/options/option-zygosity';
 import { useI18n } from '@/components/hooks/i18n';
+import usePersistedAddedFilters from '@/components/hooks/use-persisted-added-filters';
 import { useTenant } from '@/components/hooks/use-tenant';
 import usePersistedFilters, { type StringArrayRecord } from '@/components/hooks/usePersistedFilters';
 import { variantsApi } from '@/utils/api';
@@ -41,6 +44,12 @@ const CRITERIAS = {
   sex_code: { key: 'sex_code', weight: 6, visible: false },
 };
 
+export const ADDED_FILTERS_STORAGE_KEY = 'uninterpreted-cases-added-filters';
+
+function getHiddenFilterOptions(key: string, options: FiltersValue[], t: TFunction<string, undefined>) {
+  return key === 'sex_code' ? getValueSetOptions(options, t, 'common.sex') : options;
+}
+
 async function fetchFilters(tenant: string) {
   const response = await variantsApi.getGermlineVariantCasesFilters(tenant);
   return response.data;
@@ -53,7 +62,10 @@ function UninterpretedCasesTableFilters({
 }: UninterpretedCasesTableFiltersProps) {
   const { t } = useI18n();
   const { tenant } = useTenant();
-  const [changedFilterButtons, setChangedFilterButtons] = useState<string[]>([]);
+  const [changedFilterButtons, setChangedFilterButtons] = usePersistedAddedFilters(
+    ADDED_FILTERS_STORAGE_KEY,
+    CRITERIAS,
+  );
   const [openFilters, setOpenFilters] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = usePersistedFilters<StringArrayRecord>('uninterpreted-cases-filters', {
     ...FILTER_DEFAULTS,
@@ -110,7 +122,7 @@ function UninterpretedCasesTableFilters({
           return {
             ...baseOption,
             isVisible: (filters[key] && filters[key].length > 0) || changedFilterButtons.includes(key) || false,
-            options: sortOptions(apiFilters[key] || []),
+            options: sortOptions(getHiddenFilterOptions(key, apiFilters[key] || [], t)),
           };
 
         case 'zygosity':
@@ -129,8 +141,8 @@ function UninterpretedCasesTableFilters({
           return {
             ...baseOption,
             options: [
-              { key: 'true', label: t('variant_entity.cases.other_table.filters.filter_pass') },
-              { key: 'false', label: t('variant_entity.cases.other_table.filters.filter_fail') },
+              { key: 'true', label: t('common.filter.pass') },
+              { key: 'false', label: t('common.filter.fail') },
             ],
           };
 
@@ -138,7 +150,7 @@ function UninterpretedCasesTableFilters({
           return baseOption;
       }
     });
-  }, [apiFilters, filters, openFilters, t]);
+  }, [apiFilters, filters, changedFilterButtons, openFilters, t]);
 
   return (
     <div className="flex items-end gap-2 w-full mt-6">

@@ -13,7 +13,6 @@ type ValueSetType string
 
 const (
 	ValueSetAffectedStatus            ValueSetType = "affected_status"
-	ValueSetAnalysisCatalog           ValueSetType = "analysis_catalog"
 	ValueSetAncestry                  ValueSetType = "ancestry"
 	ValueSetCaseCategory              ValueSetType = "case_category"
 	ValueSetCaseType                  ValueSetType = "case_type"
@@ -47,7 +46,6 @@ type ValueSetsRepository struct {
 func NewValueSetsRepository(db database.PostgresDB) *ValueSetsRepository {
 	tableNameMap := map[ValueSetType]string{
 		ValueSetAffectedStatus:            types.AffectedStatusTable.Name,
-		ValueSetAnalysisCatalog:           types.AnalysisCatalogTable.Name,
 		ValueSetAncestry:                  types.AncestryTable.Name,
 		ValueSetCaseCategory:              types.CaseCategoryTable.Name,
 		ValueSetCaseType:                  types.CaseTypeTable.Name,
@@ -131,6 +129,20 @@ func (r *ValueSetsRepository) GetExamCodes(ctx context.Context, tenantCode strin
 		Find(&codes).Error
 	if err != nil {
 		return nil, fmt.Errorf("error retrieving exam codes for tenant %q: %w", tenantCode, err)
+	}
+	return codes, nil
+}
+
+func (r *ValueSetsRepository) GetRelationToProbandCodes(ctx context.Context) ([]string, error) {
+	var codes []string
+	err := r.db.WithContext(ctx).
+		Table(types.FamilyRelationshipTable.Name).
+		Select("code").
+		Where("allowed_as_relation_to_proband = ?", true).
+		Order("lower(code) asc").
+		Find(&codes).Error
+	if err != nil {
+		return nil, fmt.Errorf("error retrieving relation to proband codes: %w", err)
 	}
 	return codes, nil
 }

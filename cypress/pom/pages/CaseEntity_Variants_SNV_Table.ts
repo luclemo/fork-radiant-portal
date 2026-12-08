@@ -8,286 +8,182 @@ const tableGermlineSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'interpretation',
     name: '',
     apiField: 'has_interpretation',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'note',
     name: '',
     apiField: 'has_note',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'flag',
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'variant',
     name: 'Variant',
     apiField: 'hgvsg',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: true,
-    isPinnable: true,
     position: 2,
-    tooltip: null,
   },
   {
     id: 'gene',
     name: 'Gene',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'aa_change',
     name: 'AA',
     apiField: 'aa_change',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 4,
-    tooltip: 'Amino acid change',
   },
   {
     id: 'type',
     name: 'Type',
     apiField: 'variant_class',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'consequence',
     name: 'Consequence',
     apiField: 'picked_consequences',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 6,
-    tooltip: 'Most deleterious consequence annotated using VEP',
   },
   {
     id: 'mane',
     name: 'MANE',
     apiField: 'is_canonical',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 7,
-    tooltip: null,
   },
   {
     id: 'dbsnp',
     name: 'dbSNP',
     apiField: 'rsnumber',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'omim',
     name: 'OMIM',
     apiField: 'omim_inheritance_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 9,
-    tooltip: 'MIM inheritance modes',
   },
   {
     id: 'tier',
     name: 'Tier',
     apiField: 'cmc_tier',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 10,
-    tooltip: 'CMC Tier. Mutation significance. 1 - high significance, 2 - medium significance, 3 - low significance, Other - No predicted significance (other mutations)',
   },
   {
     id: 'cmc',
     name: 'CMC',
     apiField: 'cmc_sample_mutated',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 11,
-    tooltip: 'Number of samples in COSMIC with this mutation followed by its ratio',
   },
   {
     id: 'clinvar',
     name: 'ClinVar',
     apiField: 'clinvar',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 12,
-    tooltip: null,
   },
   {
     id: 'my_network',
     name: 'My Network',
     apiField: 'interpretation_classification_counts',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 13,
-    tooltip: 'My Network interpretations',
   },
   {
     id: 'exomiser',
     name: 'Exo.',
     apiField: 'exomiser_gene_combined_score',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 14,
-    tooltip: 'Exomiser score based on variant properties and patient phenotypes',
   },
   {
     id: 'acmg_exomiser',
     name: 'ACMG Exo.',
     apiField: 'exomiser_acmg_classification',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
-    tooltip: 'Exomiser ACMG',
   },
   {
     id: 'gnomad',
     name: 'gnomAD',
     apiField: 'gnomad_v3_af',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
-    tooltip: 'gnomAD 4.1.0 Joint (Frequency)',
   },
   {
     id: 'freq',
     name: 'Freq. G (WGS)',
     apiField: 'germline_pf_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 17,
-    tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'freq_wxs',
     name: 'Freq. G (WXS)',
     apiField: 'germline_pf_wxs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 18,
-    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'gq',
     name: 'GQ',
     apiField: 'genotype_quality',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 19,
-    tooltip: 'Genotype quality: only occurrences with GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'zyg',
     name: 'Zyg.',
     apiField: 'zygosity',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 20,
-    tooltip: 'Zygosity',
   },
   {
     id: 'comphet_genes',
     name: 'CH',
     apiField: 'comphet_genes',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 21,
-    tooltip: 'Compound heterozygous (slivar): only PASS, impactful variants (LoF, Missense, Inframe, Splice Region) heterozygous in the proband with GQ ≥ 20, depth ≥ 6 and allele balance between 0.2 and 0.8 are considered. In trios, exactly one parent must carry the variant and neither may be homozygous.',
   },
   {
     id: 'ad_ratio',
     name: 'AD Ratio',
     apiField: 'ad_ratio',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 22,
-    tooltip: null,
   },
   {
     id: 'actions',
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'right',
-    isSortable: false,
-    isPinnable: true,
     position: 23,
-    tooltip: null,
   },
 ];
 
@@ -297,308 +193,196 @@ const tableSomaticSNVColumns = [
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 0,
-    tooltip: null,
   },
   {
     id: 'interpretation',
     name: '',
     apiField: 'has_interpretation',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'note',
     name: '',
     apiField: 'has_note',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'flag',
     name: '',
     apiField: 'flag_type',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: false,
-    isPinnable: false,
     position: 1,
-    tooltip: null,
   },
   {
     id: 'variant',
     name: 'Variant',
     apiField: 'hgvsg',
     isVisibleByDefault: true,
-    pinByDefault: 'left',
-    isSortable: true,
-    isPinnable: true,
     position: 2,
-    tooltip: null,
   },
   {
     id: 'gene',
     name: 'Gene',
     apiField: 'symbol',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 3,
-    tooltip: null,
   },
   {
     id: 'aa_change',
     name: 'AA',
     apiField: 'aa_change',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 4,
-    tooltip: 'Amino acid change',
   },
   {
     id: 'type',
     name: 'Type',
     apiField: 'variant_class',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 5,
-    tooltip: null,
   },
   {
     id: 'consequence',
     name: 'Consequence',
     apiField: 'max_impact_score',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 6,
-    tooltip: 'Most deleterious consequence annotated using VEP',
   },
   {
     id: 'mane',
     name: 'MANE',
     apiField: 'is_mane_select',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 7,
-    tooltip: null,
   },
   {
     id: 'dbsnp',
     name: 'dbSNP',
     apiField: 'rsnumber',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 8,
-    tooltip: null,
   },
   {
     id: 'omim',
     name: 'OMIM',
     apiField: 'omim_inheritance_code',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 9,
-    tooltip: 'MIM inheritance modes for the gene associated with the most deleterious consequence',
   },
   {
     id: 'hotspot',
     name: 'Hotspot',
     apiField: 'hotspot',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 10,
-    tooltip: 'Hotspot Cancer',
   },
   {
     id: 'tier',
     name: 'Tier',
     apiField: 'cmc_tier',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 11,
-    tooltip: 'CMC Tier. Mutation significance. 1 - high significance, 2 - medium significance, 3 - low significance, Other - No predicted significance (other mutations)',
   },
   {
     id: 'cmc',
     name: 'CMC',
     apiField: 'cmc_sample_mutated',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 12,
-    tooltip: 'Number of samples in COSMIC with this mutation followed by its ratio',
   },
   {
     id: 'clinvar',
     name: 'ClinVar',
     apiField: 'clinvar',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 13,
-    tooltip: null,
   },
   {
     id: 'my_network',
     name: 'My Network',
     apiField: 'interpretation_classification_counts',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: false,
-    isPinnable: true,
     position: 14,
-    tooltip: 'My Network interpretations',
   },
   {
     id: 'gnomad',
     name: 'gnomAD',
     apiField: 'gnomad_v3_af',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 15,
-    tooltip: 'gnomAD 4.1.0 Joint (Frequency)',
   },
   {
     id: 'freq_to',
     name: 'Freq. TO (WGS)',
     apiField: 'somatic_pf_to_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 16,
-    tooltip: 'Number of tumor-only genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_to_wxs',
     name: 'Freq. TO (WXS)',
     apiField: 'somatic_pf_to_wxs',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 17,
-    tooltip: 'Number of tumor-only exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_tn',
     name: 'Freq. TN (WGS)',
     apiField: 'somatic_pf_tn_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 18,
-    tooltip: 'Number of tumor-normal genomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_tn_wxs',
     name: 'Freq. TN (WXS)',
     apiField: 'somatic_pf_tn_wxs',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 19,
-    tooltip: 'Number of tumor-normal exomes containing this variant and their frequency across this network. Only occurrences meeting the criterion ALT > 2 are considered for frequency calculation.',
   },
   {
     id: 'freq_g',
     name: 'Freq. G (WGS)',
     apiField: 'germline_pf_wgs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 20,
-    tooltip: 'Number of germline genomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'freq_g_wxs',
     name: 'Freq. G (WXS)',
     apiField: 'germline_pf_wxs',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 21,
-    tooltip: 'Number of germline exomes containing this variant and their frequency across this network. Only occurrences with Filter = PASS and GQ ≥ 20 are taken into account for frequency calculation.',
   },
   {
     id: 'sq',
     name: 'SQ',
     apiField: 'sq',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 22,
-    tooltip: 'Somatic Quality',
   },
   {
     id: 'aq',
     name: 'AQ',
     apiField: 'aq',
     isVisibleByDefault: true,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 23,
-    tooltip: 'Systematic noise score (AQ)',
   },
   {
     id: 'ad_ratio',
     name: 'AD Ratio',
     apiField: 'ad_ratio',
     isVisibleByDefault: false,
-    pinByDefault: null,
-    isSortable: true,
-    isPinnable: true,
     position: 24,
-    tooltip: 'Allele depth ratio ALT/(ALT+REF)',
   },
   {
     id: 'actions',
     name: '',
     apiField: '',
     isVisibleByDefault: true,
-    pinByDefault: 'right',
-    isSortable: false,
-    isPinnable: true,
     position: 25,
-    tooltip: null,
   },
 ];
 
@@ -807,12 +591,6 @@ const generateSNVTableActions = (config: SNVTableConfig) => {
       cy.showColumn(getColumnName(tableColumns, columnID));
     },
     /**
-     * Shrink all columns in the table.
-     */
-    shrinkAllColumns() {
-      cy.get(CommonSelectors.tableHeadCell()).invoke('css', 'width', '1px');
-    },
-    /**
      * Sorts a column, optionally using an intercept.
      * @param columnID The ID of the column to sort.
      * @param needIntercept Whether to use an intercept (default: true).
@@ -891,7 +669,7 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
     shouldHaveSelectedQueryPill(dataVariant: any, columnID: string) {
       switch (columnID) {
         case 'gene':
-          cy.validatePillSelectedQuery('Gene Symbol', [dataVariant[columnID].toLowerCase()]);
+          cy.validatePillSelectedQuery('Gene Symbol', [dataVariant[columnID]]);
           break;
         default:
           cy.validatePillSelectedQuery(getColumnName(tableColumns, columnID), [dataVariant[columnID]]);
@@ -920,37 +698,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
      */
     shouldHaveTitle(dataCase: any) {
       cy.get(CommonSelectors.title).contains(`Case ${dataCase.case}`).should('exist');
-    },
-    /**
-     * Validates the default visibility of each column.
-     */
-    shouldMatchDefaultColumnVisibility() {
-      tableColumns.forEach(column => {
-        const expectedExist = column.isVisibleByDefault ? 'exist' : 'not.exist';
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHead()).find(column.name).should(expectedExist);
-        } else {
-          cy.get(CommonSelectors.tableHead()).should($head => expect(hasVisibleText($head, column.name, true)).to.eq(expectedExist === 'exist'));
-        }
-      });
-    },
-    /**
-     * Validates the default pin state of each column.
-     */
-    shouldMatchDefaultPinnedColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell())
-                .eq(position)
-                .shouldBePinned(column.pinByDefault as 'right' | 'left' | null);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
     },
     /**
      * Checks that a specific column is not displayed.
@@ -1046,20 +793,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
       shouldHaveTableResultsCount(count, beEqual);
     },
     /**
-     * Validates that all columns are displayed in the correct order in the table.
-     */
-    shouldShowAllColumns() {
-      tableColumns.forEach(column => {
-        if (column.name.startsWith('[')) {
-          cy.get(CommonSelectors.tableHeadCell()).eq(column.position).find(column.name).should('exist');
-        } else {
-          cy.get(CommonSelectors.tableHeadCell())
-            .eq(column.position)
-            .should($cell => expect(hasVisibleText($cell, column.name, true)).to.be.true);
-        }
-      });
-    },
-    /**
      * Validates the content of a specific column in the table for a given variant.
      * @param columnID The ID of the column to validate.
      * @param dataVariant The variant object containing the expected values.
@@ -1072,55 +805,6 @@ const generateSNVTableValidations = (config: SNVTableConfig, actions: SNVTableAc
         } else {
           cy.handleColumnNotFound(columnID);
         }
-      });
-    },
-    /**
-     * Validates the tooltips on columns.
-     */
-    shouldShowColumnTooltips() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              actions.shrinkAllColumns();
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldHaveTooltip(column);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that pinnable columns are correctly marked as pinnable.
-     */
-    shouldShowPinnableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBePinnable(column.isPinnable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
-      });
-    },
-    /**
-     * Validates that sortable columns are correctly marked as sortable.
-     */
-    shouldShowSortableColumns() {
-      tableColumns.forEach(column => {
-        cy.then(() =>
-          getColumnPosition(CommonSelectors.tableHead(), tableColumns, column.id).then(position => {
-            if (position !== -1) {
-              cy.get(CommonSelectors.tableHeadCell()).eq(position).shouldBeSortable(column.isSortable);
-            } else {
-              cy.handleColumnNotFound(column.id);
-            }
-          })
-        );
       });
     },
     /**

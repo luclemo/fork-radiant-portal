@@ -27,6 +27,13 @@ const LEGEND: PedigreeMember[] = [
   { key: 'carrier', label: 'Carrier', sex: 'female', isCarrier: true },
   { key: 'deceased', label: 'Deceased', sex: 'male', isDeceased: true },
   { key: 'not-sequenced', label: 'Not sequenced', sex: 'male', isSequenced: false },
+  {
+    key: 'affected-not-sequenced',
+    label: 'Affected, not sequenced',
+    sex: 'male',
+    isAffected: true,
+    isSequenced: false,
+  },
   { key: 'proband', label: 'Proband', sex: 'male', isProband: true },
   { key: 'proband-affected', label: 'Proband, affected', sex: 'male', isProband: true, isAffected: true },
   { key: 'failed', label: 'Failed check', sex: 'female', status: 'error' },
@@ -97,6 +104,17 @@ export const AllVariants: Story = {
 
       <StorySection title="Three children">
         <PedigreeDiagram father={father} mother={mother} offspring={[proband, sister, brother]} />
+      </StorySection>
+
+      <StorySection title="With GQ" description="High, moderate and low GQ; a member not sequenced shows none.">
+        <PedigreeDiagram
+          father={{ ...father, genotypeQuality: 35 }}
+          mother={{ ...mother, sublabel: 'Not sequenced', isSequenced: false, genotypeQuality: 99 }}
+          offspring={[
+            { ...proband, genotypeQuality: 99 },
+            { ...sister, genotypeQuality: 12 },
+          ]}
+        />
       </StorySection>
     </StoryShowcase>
   ),

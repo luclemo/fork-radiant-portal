@@ -13,7 +13,6 @@ import { useI18n } from '@/components/hooks/i18n';
 import { useLocalPath } from '@/components/hooks/use-local-path';
 import { byProbandFirst, getFetusRank, getMemberKey, isPrenatalMother } from '@/components/lib/case-entity';
 import { formatDate } from '@/components/lib/date';
-import { titleCase } from '@/components/lib/string-format';
 
 enum CaseType {
   germline_solo = 'germline_solo',
@@ -46,7 +45,7 @@ function PatientInfoDisplay({ member }: PatientInfoDisplayProps) {
 
         {member.life_status_code && (
           <InformationField label={t('case_entity.patient_information.life_status')}>
-            {member.life_status_code}
+            {t(`common.life_status.${member.life_status_code}`, member.life_status_code)}
           </InformationField>
         )}
 
@@ -79,7 +78,7 @@ function PatientInfoDisplay({ member }: PatientInfoDisplayProps) {
         )}
 
         <InformationField label={t('case_entity.patient_information.sex')}>
-          {titleCase(member.sex_code)}
+          {t(`common.sex.${member.sex_code}`, member.sex_code)}
         </InformationField>
 
         {member.submitter_patient_id && (
@@ -127,8 +126,8 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
     isFamilyCase && members.length > 1 ? members.find(m => getMemberKey(m) === activeTab) : members[0];
 
   const headerAction = activeMember?.patient_key && (
-    <CardAction>
-      <Button asChild>
+    <CardAction className="-my-1.5 sm:row-span-1 sm:self-center">
+      <Button asChild variant="outline" size="sm">
         <Link to={localPath(`/patient/entity/${activeMember.patient_key}?tab=overview`)}>
           <UserIcon /> {t('case_entity.patient_information.view_patient')} <ArrowUpRightIcon />
         </Link>
@@ -139,7 +138,7 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
   if (isFamilyCase && members.length > 1) {
     return (
       <Card data-cy="patient-information-card" {...props}>
-        <CardHeader bordered>
+        <CardHeader bordered className="pb-4">
           <CardTitle size="xl">{t('case_entity.patient_information.title_family')}</CardTitle>
           {headerAction}
         </CardHeader>
@@ -168,7 +167,7 @@ function PatientInformationCard({ data, ...props }: { data: CaseEntity } & Compo
 
   return (
     <Card data-cy="patient-information-card" {...props}>
-      <CardHeader bordered>
+      <CardHeader bordered className="pb-4">
         <CardTitle size="xl">{t('case_entity.patient_information.title')}</CardTitle>
         {headerAction}
       </CardHeader>

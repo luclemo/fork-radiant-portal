@@ -2,6 +2,7 @@ import { Biohazard, User, Users } from 'lucide-react';
 
 import { Badge } from '@/components/base/shadcn/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
+import TruncatedTextTooltip from '@/components/base/tooltips/truncated-text-tooltip';
 import { useI18n } from '@/components/hooks/i18n';
 
 export type AnalysisTypeCode = 'somatic' | 'germline' | 'germline_family';
@@ -40,9 +41,7 @@ function AnalysisTypeCodeBadge({ code, iconOnly = false }: AnalysisTypeCodeProps
   return (
     <Badge variant="secondary" className="max-w-full">
       <Icon />
-      <span className="truncate" title={label}>
-        {label}
-      </span>
+      <TruncatedTextTooltip text={label} />
     </Badge>
   );
 }
