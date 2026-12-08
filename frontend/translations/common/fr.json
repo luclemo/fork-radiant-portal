@@ -2814,12 +2814,6 @@
           "father_genotype": "Génotype du père",
           "affected_tooltip": "Affecté",
           "not_affected_tooltip": "Non affecté",
-          "gq_tooltip": "Qualité de génotype",
-          "gq_level": {
-            "high": "Élevée",
-            "moderate": "Modérée",
-            "low": "Faible"
-          },
           "not_sequenced": "Non séquencé",
           "not_sequenced_female": "Non séquencée"
         },

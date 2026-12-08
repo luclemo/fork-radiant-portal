@@ -16,8 +16,8 @@ import PedigreeUnknownNotAffectedIcon from '@/components/base/icons/pedigree-unk
 import PedigreeUnknownNotSequencedIcon from '@/components/base/icons/pedigree-unknown-not-sequenced-icon';
 import PedigreeUnknownProbandAffectedIcon from '@/components/base/icons/pedigree-unknown-proband-affected-icon';
 import PedigreeUnknownProbandIcon from '@/components/base/icons/pedigree-unknown-proband-icon';
-import ShapeTriangleDownIcon from '@/components/base/icons/shape-triangle-down-icon';
 import type { IconType } from '@/components/base/icons/types';
+import GenotypeQualityIndicator from '@/components/base/indicators/genotype-quality-indicator';
 import type { PedigreeMember, PedigreeSex } from '@/components/base/pedigree/pedigree-diagram';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -80,48 +80,6 @@ export function ZygosityBadge({ zygosity }: { zygosity: Zygosity }) {
   );
 }
 
-export type GqLevel = 'high' | 'moderate' | 'low';
-
-// TODO: thresholds are placeholders until the GQ levels are confirmed
-export function getGqLevel(gq: number): GqLevel {
-  if (gq < 20) return 'low';
-  if (gq < 60) return 'moderate';
-  return 'high';
-}
-
-/** STAND-IN (GQ indicator): value alone when high, grey ▼ when moderate, red ▼ and red text when low. */
-export function GqIndicator({ gq, withLabel = false }: { gq: number; withLabel?: boolean }) {
-  const { t } = useI18n();
-  const level = getGqLevel(gq);
-  const levelLabel = t(`preview_sheet.occurrence_details.sections.family.gq_level.${level}`);
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          className={cn('inline-flex items-center gap-1 whitespace-nowrap', {
-            'text-destructive font-medium': level === 'low',
-          })}
-        >
-          {level !== 'high' && (
-            <ShapeTriangleDownIcon
-              size={10}
-              aria-hidden
-              className={level === 'low' ? 'text-destructive' : 'text-muted-foreground'}
-            />
-          )}
-          {withLabel && <span>{t('preview_sheet.occurrence_details.sections.metrics.gq')}</span>}
-          <span className={cn(!withLabel && 'font-mono')}>{gq}</span>
-          <span className="sr-only">{levelLabel}</span>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        {t('preview_sheet.occurrence_details.sections.family.gq_tooltip')} : {levelLabel}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 export type PedigreePerson = PedigreeMember & {
   sample?: string;
   zygosity?: Zygosity;
@@ -160,7 +118,7 @@ function MemberCaption({ person }: { person: PedigreePerson }) {
             {person.gq !== undefined && (
               <>
                 {' · '}
-                <GqIndicator gq={person.gq} withLabel />
+                <GenotypeQualityIndicator value={person.gq} variant="inline" />
               </>
             )}
           </>

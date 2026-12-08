@@ -7,7 +7,6 @@ import PedigreeFemaleNotAffectedIcon from '@/components/base/icons/pedigree-fema
 import PedigreeMaleNotAffectedIcon from '@/components/base/icons/pedigree-male-not-affected-icon';
 import IGVDialog from '@/components/base/igv/igv-dialog';
 import GenotypeQualityIndicator from '@/components/base/indicators/genotype-quality-indicator';
-import { GqIndicator } from '@/components/base/pedigree/pedigree-stand-ins';
 import { Badge } from '@/components/base/shadcn/badge';
 import { Button } from '@/components/base/shadcn/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/base/shadcn/tooltip';
@@ -284,9 +283,7 @@ const SliderOccurrenceDetailsCard = ({
       <DescriptionSection title={t(`${metricsPrefix}.title`)}>
         <DescriptionRow label={t(`${metricsPrefix}.filter`)}>{filterValue}</DescriptionRow>
         {!pedigree && (
-          <DescriptionRow label={t(`${metricsPrefix}.gq`)}>
-            {genotype_quality !== undefined ? <GqIndicator gq={genotype_quality} /> : <EmptyField />}
-          </DescriptionRow>
+          <DescriptionRow label={t(`${metricsPrefix}.gq`)}>{getGenotypeQuality(genotype_quality)}</DescriptionRow>
         )}
         <DescriptionRow label={t(`${metricsPrefix}.quality_depth`)}>
           {quality_depth ? <span className="font-mono">{thousandNumberFormat(quality_depth)}</span> : <EmptyField />}
