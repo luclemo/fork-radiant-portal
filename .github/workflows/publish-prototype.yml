@@ -1,0 +1,51 @@
+name: Publish prototype
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branche design/* à publier'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          [[ "$BRANCH" =~ ^design/[a-z0-9._-]+$ ]] || { echo "Expected design/<slug>"; exit 1; }
+          echo "SLUG=${BRANCH//\//-}" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Build Storybook
+        working-directory: frontend
+        run: |
+          npm install
+          cd components
+          npx msw init
+          npm run build:storybook:radiant
+          cp stories/public/mockServiceWorker.js storybook-static/
+
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: prototypes
+          folder: frontend/components/storybook-static
+          target-folder: ${{ env.SLUG }}
+          clean: true
+
+      - name: Link
+        run: echo "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/${SLUG}/" >> "$GITHUB_STEP_SUMMARY"
